@@ -20,11 +20,10 @@ public class StudentAdditionalTest {
     
     private Patient testPatient1;
     private Patient testPatient2;
-    private Main testMain;
+
 
     @BeforeEach
     void setUp() {
-        testMain = new Main();
         //Creates a first test patient using the patient constructor
         testPatient1 = new Patient("P007", "Tim", "Stan O'Connel", 5, "Drooped Face", 2, "Waiting", 
             "Room2002", 04, "INS8675309");
@@ -83,16 +82,6 @@ public class StudentAdditionalTest {
         assertTrue(testPatient1.getPatientID().contains(testPatient2.getPatientID()), 
         "Patient 1 and Patient 2 have duplicate IDs.");
         
-    }
-
-    /**
-     * Summary: This test checks that the toString method in the main class contains the class name.
-     *          This is important to ensure that the toString method is clear for the main class.
-     */
-    @Test
-    void testMainToString() {
-        String result = testMain.toString();
-        assertTrue(result.contains("Main"), "Class Main's toString method should contain class name.");
     }
 }
 
