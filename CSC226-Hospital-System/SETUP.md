@@ -9,7 +9,7 @@
 
 
 ## Clone
-git clone <https://github.com/tinydeveloperstudio/CSC226-Final>
+git clone https://github.com/tinydeveloperstudio/CSC226-Final
 
 ## Build
 ./mvnw clean compile

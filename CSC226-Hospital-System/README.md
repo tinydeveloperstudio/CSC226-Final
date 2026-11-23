@@ -55,7 +55,7 @@ src/data/hospital_map.csv Initial graph data
 ## Setup (See SETUP.md for additional details)
 
 Clone the repository
-git clone <https://github.com/tinydeveloperstudio/CSC226-Final>
+git clone https://github.com/tinydeveloperstudio/CSC226-Final
 
 Compile the project:
 ./mvnw clean compile
