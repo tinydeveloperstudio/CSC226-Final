@@ -1,4 +1,6 @@
-package medical_action_tracking;
+package service;
+
+import model.TreatmentRecord;
 
 import org.junit.jupiter.api.Test;
 

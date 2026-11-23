@@ -4,7 +4,7 @@
  * 
  */
 
-package patient_intake;
+package model;
 
 /**
  * Summary: This class is the parent class for patients and includes firstName, lastName, and age data.

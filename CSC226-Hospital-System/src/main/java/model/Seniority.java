@@ -1,4 +1,4 @@
-package staff_assignment;
+package model;
 
 // Declared from least to most senior so compareTo() orders levels correctly
 public enum Seniority {

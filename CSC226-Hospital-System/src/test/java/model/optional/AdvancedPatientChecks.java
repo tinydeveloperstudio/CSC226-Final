@@ -1,7 +1,7 @@
-package patient_intake.optional;
+package model.optional;
 
 import org.junit.jupiter.api.Test;
-import patient_intake.Patient;
+import model.Patient;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 

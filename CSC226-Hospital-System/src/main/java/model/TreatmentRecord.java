@@ -4,9 +4,7 @@
 * Summary: This script contains the main functionality for the treatment record for each patient.
 */
 
-package medical_action_tracking;
-
-import staff_assignment.Seniority;
+package model;
 
 public class TreatmentRecord {
     private String patientID;

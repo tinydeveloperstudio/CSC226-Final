@@ -1,4 +1,7 @@
-package staff_assignment;
+package service;
+
+import model.StaffMember;
+import model.Seniority;
 
 import static org.junit.jupiter.api.Assertions.*;
 

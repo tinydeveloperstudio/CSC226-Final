@@ -4,7 +4,10 @@
  * 
  */
 
-package patient_intake;
+package service;
+
+import model.Patient;
+
 // Switch from using ArrayList to a flat array implementation for patient storage.
 
 /**

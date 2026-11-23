@@ -1,4 +1,4 @@
-package staff_assignment;
+package service;
 
 import java.io.InvalidObjectException;
 import java.util.Iterator;
@@ -9,8 +9,9 @@ import java.util.TreeSet;
 
 import javax.management.RuntimeErrorException;
 
-import medical_action_tracking.TreatmentHistory;
-import medical_action_tracking.TreatmentRecord;
+import model.TreatmentRecord;
+import model.Seniority;
+import model.StaffMember;
 
 public class StaffRoster {
     // Week 3 stack-based history; every assignment is recorded here so it can be undone.

@@ -4,7 +4,7 @@
  * 
  */
 
-package patient_intake;
+package model;
 
 /**
  * Summary: This class contains the functionality for the patient. It includes getter and setter methods

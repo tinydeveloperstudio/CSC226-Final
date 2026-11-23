@@ -4,9 +4,11 @@
 * Summary: This script contains the main functionality for the treatment history and updating patients in the record.
 */
 
-package medical_action_tracking;
+package service;
 
-import staff_assignment.Seniority;
+import model.Seniority;
+import model.TreatmentRecord;
+import structures.LinkedStack;
 
 public class TreatmentHistory {
     private LinkedStack<TreatmentRecord> allRecords;

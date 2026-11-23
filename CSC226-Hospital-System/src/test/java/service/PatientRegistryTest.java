@@ -1,4 +1,7 @@
-package patient_intake;
+package service;
+
+import model.Patient;
+import service.PatientRegistry;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;

@@ -5,9 +5,10 @@
 *          based on triage level.
 */
 
-package medical_action_tracking;
+package service;
+import structures.LinkedQueue;
 
-import patient_intake.Patient;
+import model.Patient;
 
 public class EmergencyWaitingRoom {
     private LinkedQueue<Patient> level1;

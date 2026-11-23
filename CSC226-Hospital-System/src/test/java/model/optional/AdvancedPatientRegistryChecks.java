@@ -1,9 +1,9 @@
-package patient_intake.optional;
+package model.optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import patient_intake.Patient;
-import patient_intake.PatientRegistry;
+import model.Patient;
+import service.PatientRegistry;
 
 import static org.junit.jupiter.api.Assertions.*;
 

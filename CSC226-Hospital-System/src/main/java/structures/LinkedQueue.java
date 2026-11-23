@@ -4,7 +4,7 @@
 * Summary: This script contains the main functionality for the LinkedQueue class.
 */
 
-package medical_action_tracking;
+package structures;
 
 public class LinkedQueue<T> {
     private class Node {

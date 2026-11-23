@@ -1,4 +1,4 @@
-package staff_assignment;
+package model;
 
 public class StaffMember implements Comparable<StaffMember> {
     private final String staffId;
@@ -29,8 +29,8 @@ public class StaffMember implements Comparable<StaffMember> {
         return caseLoad;
     }
 
-    // Package-private so only StaffRoster can change the load (see "Updating a Load" in the assignment).
-    void setCaseLoad(int caseLoad) {
+    // Set to public for classes outside of package to have access
+    public void setCaseLoad(int caseLoad) {
         this.caseLoad = caseLoad;
     }
 
