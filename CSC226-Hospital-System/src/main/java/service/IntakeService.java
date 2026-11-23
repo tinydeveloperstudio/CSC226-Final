@@ -28,8 +28,8 @@ public class IntakeService {
     public Patient registerPatient(String patientID, String firstName, String lastName, int age, 
                    String chiefComplaint, int triageLevel, String currentStage, 
                    String assignedRoom, int arrivalHour, String insuranceID) {
-        intakePatient = new Patient(patientID, firstName, lastName, chiefComplaint, triageLevel, currentStage, assignedRoom, arrivalHour, insuranceID);
-        PatientRegistry.addPatient(intakePatient);
+        intakePatient = new Patient(patientID, firstName, lastName, age, chiefComplaint, triageLevel, currentStage, assignedRoom, arrivalHour, insuranceID);
+        registry.addPatient(intakePatient);
         return intakePatient;
     }
 }
