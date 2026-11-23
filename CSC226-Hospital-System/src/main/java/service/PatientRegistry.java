@@ -54,7 +54,7 @@ public class PatientRegistry {
 
     public Patient getPatientByID(String patientID) {
         for (int i = 0; i < size; i++) {
-            if (patientRegistry[i].getPatientID() == patientID) {
+            if (patientRegistry[i].getPatientID().equals(patientID)) {
                 return patientRegistry[i];
             }
         }
