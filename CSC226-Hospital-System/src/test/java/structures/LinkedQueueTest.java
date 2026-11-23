@@ -1,7 +1,8 @@
 package structures;
 
 import org.junit.jupiter.api.Test;
-
+import java.util.List;
+import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LinkedQueueTest {
@@ -46,5 +47,36 @@ class LinkedQueueTest {
         LinkedQueue<String> queue = new LinkedQueue<>();
 
         assertThrows(IllegalArgumentException.class, () -> queue.enqueue(null));
+    }
+
+    @Test
+    void toListReturnsItemsInFrontToRearOrder() {
+        LinkedQueue<String> queue = new LinkedQueue<>();
+        queue.enqueue("first");
+        queue.enqueue("second");
+        queue.enqueue("third");
+
+        assertEquals(List.of("first", "second", "third"), queue.toList());
+    }
+
+    @Test
+        void toListDoesNotChangeQueueSize() {
+        LinkedQueue<String> queue = new LinkedQueue<>();
+        queue.enqueue("first");
+        queue.enqueue("second");
+
+        queue.toList();
+
+        assertEquals(2, queue.size());
+        assertEquals("first", queue.peekFront());
+    }
+
+    @Test
+    void toListReturnsEmptyListForEmptyQueue() {
+        LinkedQueue<String> queue = new LinkedQueue<>();
+
+        assertEquals(List.of(), queue.toList());
+        assertTrue(queue.isEmpty());
+        assertEquals(0, queue.size());
     }
 }

@@ -6,6 +6,9 @@
 
 package structures;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class LinkedQueue<T> {
     private class Node {
         private T data;
@@ -207,6 +210,21 @@ public class LinkedQueue<T> {
     //Peeks the front node for recursive count (not the front node's data, but the node itself)
     public Node peekFrontNode() {
         return front;
+    }
+
+    public List<T> toList() {
+        
+        // create new ArrayList()
+        List<T> list = new ArrayList<>();
+       
+        Node current = front;
+
+        //loop for traveling through each node in queue
+        while (current != null) {
+            list.add(current.data);
+            current = current.next;
+        }
+        return list;
     }
 
     @Override
