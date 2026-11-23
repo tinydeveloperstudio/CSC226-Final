@@ -1,6 +1,6 @@
-package services;
+package service;
 
-import hospital_graph.Graph; //uses the hospital graph
+import structures.Graph; //uses the hospital graph
 import java.io.BufferedReader; //reads the CSV file line by line
 import java.io.FileReader; // opens the CSV file
 import java.io.IOException; //handles file reading errors
