@@ -4,7 +4,7 @@
 * Summary: This script contains the main functionality for the LinkedStack class.
 */
 
-package medical_action_tracking;
+package structures;
 
 public class LinkedStack<T> {
     private class Node {

@@ -1,4 +1,4 @@
-package staff_assignment;
+package model;
 
 import static org.junit.jupiter.api.Assertions.*;
 

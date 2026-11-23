@@ -1,4 +1,4 @@
-package hospital_graph;
+package structures;
 
 import java.util.List;
 

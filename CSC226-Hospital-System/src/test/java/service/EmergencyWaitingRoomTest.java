@@ -1,7 +1,9 @@
-package medical_action_tracking;
+package service;
+
+import model.Patient;
 
 import org.junit.jupiter.api.Test;
-import patient_intake.Patient;
+import model.Patient;
 
 import static org.junit.jupiter.api.Assertions.*;
 

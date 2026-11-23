@@ -4,7 +4,7 @@
  * 
  */
 
-package patient_intake;
+package model;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
