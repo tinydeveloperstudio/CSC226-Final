@@ -16,13 +16,21 @@ import model.Patient;
 public class IntakeService {
     PatientRegistry registry;
     Patient intakePatient;
+    EmergencyWaitingRoom waitingRoom;
 
     public IntakeService() {
         registry = new PatientRegistry();
+        waitingRoom = new EmergencyWaitingRoom();
     }
 
     public IntakeService(PatientRegistry existingRegistry) {
         registry = existingRegistry;
+        waitingRoom = new EmergencyWaitingRoom();
+    }
+   
+    public IntakeService(PatientRegistry existingRegistry, EmergencyWaitingRoom existingWaitingRoom) {
+        registry = existingRegistry;
+        waitingRoom = existingWaitingRoom;
     }
 
     public Patient registerPatient(String patientID, String firstName, String lastName, int age, 
@@ -30,6 +38,7 @@ public class IntakeService {
                    String assignedRoom, int arrivalHour, String insuranceID) {
         intakePatient = new Patient(patientID, firstName, lastName, age, chiefComplaint, triageLevel, currentStage, assignedRoom, arrivalHour, insuranceID);
         registry.addPatient(intakePatient);
+        waitingRoom.addPatient(intakePatient);
         return intakePatient;
     }
 }
