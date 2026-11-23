@@ -1,0 +1,17 @@
+StartingNode,DestinationNode,Distance
+Main Entrance,Waitng Room,4
+Main Entrance,Emergency Room,4
+Main Entrance,Cafeteria,5
+Main Entrance,Reception,3
+Waiting Room,Emergency Room,6
+Emergency Room,Reception,8
+Reception,Pharmacy,5
+Pharmacy,Administration Office,8
+Administration Office,Patient Room Wing,8
+Patient Room Wing,Operation Room,6
+Operation Room,ICU,5
+ICU,Laboratory,5
+Laboratory,Radiology,4
+Radiology,Operation Room,7
+Reception,Radiology,6
+Pharmacy,Patient Room Wing,7
