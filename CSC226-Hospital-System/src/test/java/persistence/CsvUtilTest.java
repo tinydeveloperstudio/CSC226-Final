@@ -1,10 +1,10 @@
-package edu.carroll.csc226.hospital.persistence;
+package persistence;
 
 // imports (dependencies)
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.List;
 import org.junit.jupiter.api.Test;
 
 // tests for CsvUtil. covers normal lines, quoted commas, doubled quotes, empty fields,
