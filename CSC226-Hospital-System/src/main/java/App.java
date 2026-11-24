@@ -1,5 +1,3 @@
-package main.java;
-
 // imports (other files)
 import model.Patient;
 import persistence.PatientCsvLoader;
