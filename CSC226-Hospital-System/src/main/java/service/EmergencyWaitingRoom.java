@@ -7,7 +7,8 @@
 
 package service;
 import structures.LinkedQueue;
-
+import java.util.ArrayList;
+import java.util.List;
 import model.Patient;
 
 public class EmergencyWaitingRoom {
@@ -157,5 +158,16 @@ public class EmergencyWaitingRoom {
         //Returns the total number of patients across all four lanes.
         int totalSize = level1.size() + level2.size() + level3.size() + level4.size();
         return totalSize;
+    }
+
+    public List<Patient> getWaitingOrder() {
+        List<Patient> waitingOrder = new ArrayList<>();
+
+        waitingOrder.addAll(level1.toList());
+        waitingOrder.addAll(level2.toList());
+        waitingOrder.addAll(level3.toList());
+        waitingOrder.addAll(level4.toList());
+        
+        return waitingOrder;
     }
 }
