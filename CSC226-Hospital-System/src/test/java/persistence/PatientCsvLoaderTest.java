@@ -1,21 +1,20 @@
-package edu.carroll.csc226.hospital.persistence;
+package persistence;
 
 // imports (other files)
-import model.Patient;
-import service.Result;
-
-// imports (dependencies)
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import model.Patient;
+import service.Result;
 
 // tests for PatientCsvLoader. covers the real sample file, a missing file, bad rows, duplicate IDs,
 // a quoted comma, a two-word first name, and an empty file

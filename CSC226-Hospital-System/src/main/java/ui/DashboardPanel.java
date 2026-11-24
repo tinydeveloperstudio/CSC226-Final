@@ -1,10 +1,6 @@
 package ui;
 
 // imports (other files)
-import model.Patient;
-import service.EmergencyWaitingRoom;
-
-// imports (dependencies)
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -15,6 +11,7 @@ import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -27,6 +24,9 @@ import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
+
+import model.Patient;
+import service.EmergencyWaitingRoom;
 
 // dashboard tab (wireframe screen A, the waiting room). shows who's next, then every waiting patient
 // grouped by lane (lane 1 first, first-come first-served inside each lane). it only reads from the
@@ -62,7 +62,7 @@ public class DashboardPanel extends JPanel {
 
     // reloads everything from the waiting room. call it after anything changes the queues
     public void refresh() {
-        List<Patient> waiting = waitingRoom.getWaitingInOrder();
+        List<Patient> waiting = waitingRoom.getWaitingOrder();
         tableModel.setPatients(waiting);
 
         // summary line, like "10 patients in 4 lanes, first in, first out"

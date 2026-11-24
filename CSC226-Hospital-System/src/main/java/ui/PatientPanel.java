@@ -1,12 +1,6 @@
 package ui;
 
 // imports (other files)
-import model.Patient;
-import service.EmergencyWaitingRoom;
-import service.IntakeService;
-import service.PatientRegistry;
-
-// imports (dependencies)
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -20,6 +14,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -33,6 +28,11 @@ import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.JToggleButton;
 import javax.swing.SpinnerNumberModel;
+
+import model.Patient;
+import service.EmergencyWaitingRoom;
+import service.IntakeService;
+import service.PatientRegistry;
 
 // patient tab (wireframe screen B, patient intake). collects a new fictional patient in two parts
 // (the Patient and This visit) and hands it to IntakeService. the save handler stays thin: it turns
@@ -283,7 +283,7 @@ public class PatientPanel extends JPanel {
     // counts how many patients are waiting in each lane
     private int[] laneCounts() {
         int[] counts = new int[TriageLevels.HIGHEST + 1];
-        for (Patient p : waitingRoom.getWaitingInOrder()) {
+        for (Patient p : waitingRoom.getWaitingOrder()) {
             int level = p.getTriageLevel();
             if (level >= TriageLevels.LOWEST && level <= TriageLevels.HIGHEST) {
                 counts[level]++;
