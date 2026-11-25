@@ -41,4 +41,17 @@ public class Graph {
         return adjacencyList.containsKey(locationName);
     }
 
+    //Checks if the two locations are directly connected
+    public boolean containsConnection(String startingNode, String destinationNode) {
+        return adjacencyList.containsKey(startingNode)
+            && adjacencyList.get(startingNode).containsKey(destinationNode);
+    }
+    // Adds the connection distance
+    public int getConnectionDistance(String startingNode, String destinationNode) {
+        if (!containsConnection(startingNode, destinationNode)) {
+            throw new IllegalArgumentException("Connection does not exist");
+        }
+        return adjacencyList.get(startingNode).get(destinationNode);
+    }
+
 }
