@@ -64,4 +64,4 @@ Run the tests:
 ./mvnw test
 
 Run the application from the project root after compilation:
-java -cp target/classes staff_assignment.Main
+In a local version of the repository (using VS Code), navigate to App.java. Click Run above the Main method of App.java to run the GUI application.
