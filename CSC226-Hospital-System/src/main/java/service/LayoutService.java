@@ -4,6 +4,8 @@ import structures.Graph; //uses the hospital graph
 import java.io.BufferedReader; //reads the CSV file line by line
 import java.io.FileReader; // opens the CSV file
 import java.io.IOException; //handles file reading errors
+import java.util.Set;
+import java.util.HashSet;
 
 public class LayoutService {
 
@@ -19,7 +21,8 @@ public class LayoutService {
 
     public Result<LayoutSummary> loadLayout(String path) {
 
-        int locationCount = 0;
+        Set<String> locations = new HashSet<>();
+
         int connectionCount = 0;
 
         try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
@@ -33,19 +36,18 @@ public class LayoutService {
                 String destinationNode = parts[1].trim();
                 int distance = Integer.parseInt(parts[2].trim());
 
-                if (!graph.containsLocation(startingNode)) {
-                    graph.addLocation(startingNode);
-                    locationCount++;
-                }
+                locations.add(startingNode);
+                locations.add(destinationNode);
 
-                if (!graph.containsLocation(destinationNode)) {
-                    graph.addLocation(destinationNode);
-                    locationCount++;
-                }
+                graph.addLocation(startingNode);
+                graph.addLocation(destinationNode);
 
                 graph.addConnection(startingNode, destinationNode, distance);
                 connectionCount++;
             }
+
+            int locationCount = locations.size();
+
             LayoutSummary summary = new LayoutSummary(locationCount, connectionCount, "Hospital layout loaded successfully.");
 
             return new Result<>(true, summary, "Layout loaded successfully.");
