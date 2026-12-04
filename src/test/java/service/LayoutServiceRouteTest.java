@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import structures.Graph;
 
@@ -58,8 +57,6 @@ public class LayoutServiceRouteTest {
         assertFalse(layoutService.findRoute("Pharmacy", null).isSuccess());
     }
 
-    // turn this on (delete the @Disabled line) once Eliseo's Dijkstra is merged into Graph
-    @Disabled("waiting on Dijkstra in Graph.findShortestPath")
     @Test
     void mainEntranceToPatientRoomWingIsWeightFifteen() {
         Result<Route> result = layoutService.findRoute("Main Entrance", "Patient Room Wing");
