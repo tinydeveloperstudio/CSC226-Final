@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Set;
 import java.util.HashSet;
+import java.util.Comparator;
 
 public class Graph {
 
@@ -52,27 +53,23 @@ public class Graph {
         Map <String, Integer> distances = new HashMap<>(); //tracks shortest known distance to each location 
         Map <String, String>  previousLocations = new HashMap<>(); // remembers which location came before another
         Set <String> visitedLocations = new HashSet<>(); //tracks locations already visited
-        ArrayList<Route> routes = new ArrayList<>(); // holds the routes ready to be examined  
+
+        PriorityQueue<Route> routes = new PriorityQueue<>(
+            Comparator.comparingInt(route -> route.distance)
+        );
 
         for (String location : adjacencyList.keySet()) {
-            distances.put(location, Integer.MAX_VALUE);
+            distances.put(location, Integer.MAX_VALUE); //all unknown routes set to infinity 
         }
         distances.put(startingNode, 0); //starting distacne is 0
 
         routes.add(new Route(null, startingNode, 0)); //creates first route
         while (!routes.isEmpty()) {
-            int smallestRouteSoFar = 0;
-            for (int i = 1; i < routes.size(); i++) {
-                if (routes.get(i).distance < routes.get(smallestRouteSoFar).distance) {
-                    smallestRouteSoFar = i;
-                }
+           Route currentRoute = routes.poll();
+           String currentLocation = currentRoute.toLocation;
+           if (currentRoute.distance > distances.get(currentLocation)) {
+                continue;
             }
-            Route currentRoute = routes.get(smallestRouteSoFar);
-            routes.remove(smallestRouteSoFar);
-
-            //checks whether the location is already visited
-            String currentLocation = currentRoute.toLocation;
-
             if (visitedLocations.contains(currentLocation)) {
                 continue;
             }
