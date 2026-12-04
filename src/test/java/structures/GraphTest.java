@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.util.List;
 
 public class GraphTest {
 
@@ -100,7 +101,35 @@ public class GraphTest {
             + graph.getConnectionDistance("Pharmacy", "Patient Room Wing")
         );
 
-        // TODO: Once Dijkstra's algorithm is implemented,
-        // verify that this is the actual shortest route.
+        //checks if Dijkstra returns the expected route in the correct order
+        assertEquals( 
+            List.of("Main Entrance", "Reception", "Pharmacy", "Patient Room Wing"),
+            graph.findShortestPath("Main Entrance", "Patient Room Wing")
+        );
+        //checks if the correct total distance is returned
+        assertEquals(15,
+            graph.getShortestDistance("Main Entrance", "Patient Room Wing")
+        );
+    }
+    //checks whether Dijktra updates a route when a better one is found later
+    @Test
+    public void findsShorterRouteWhenOneIsDiscoveredLater() {
+        graph.addLocation("A");
+        graph.addLocation("B");
+        graph.addLocation("C");
+        graph.addLocation("D");
+
+        graph.addConnection("A", "B", 5);
+        graph.addConnection("A", "C", 8);
+        graph.addConnection("B", "C", 2);
+        graph.addConnection("C", "D", 3);
+        graph.addConnection("B", "D", 10);
+
+        assertEquals(
+            List.of("A", "B", "C", "D"),
+            graph.findShortestPath("A", "D")
+        );
+
+        assertEquals(10, graph.getShortestDistance("A", "D"));
     }
 }
