@@ -68,7 +68,7 @@ public class PatientRegistry {
      */
     public boolean removePatient(String patientID) {
         for (int i = 0; i < size; i++) {
-            if (patientRegistry[i].getPatientID() == patientID) {
+            if (patientRegistry[i].getPatientID().equals(patientID)) {
                 for (int j = i; j < size - 1; j++) {
                     patientRegistry[j] = patientRegistry[j + 1];
                 }

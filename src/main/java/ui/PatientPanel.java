@@ -33,6 +33,7 @@ import model.Patient;
 import service.EmergencyWaitingRoom;
 import service.IntakeService;
 import service.PatientRegistry;
+import service.Result;
 
 // patient tab (wireframe screen B, patient intake). collects a new fictional patient in two parts
 // (the Patient and This visit) and hands it to IntakeService. the save handler stays thin: it turns
@@ -254,25 +255,19 @@ public class PatientPanel extends JPanel {
             return;
         }
 
-        // Beck's IntakeService saves without checking anything, so the blank and duplicate checks happen here
-        String id = patientIdField.getText().trim();
-        if (id.isEmpty() || firstNameField.getText().isBlank() || lastNameField.getText().isBlank()
-                || complaintField.getText().isBlank()) {
-            showErrors(List.of("Fill in the first name, last name, patient ID, and chief complaint."));
-            return;
-        }
-        Patient existing = registry.getPatientByID(id);
-        if (existing != null) {
-            String owner = existing.getFirstName() + " " + existing.getLastName();
-            showErrors(List.of(id + " already belongs to " + owner + "."));
-            return;
-        }
-
         // saves through Beck's IntakeService, then puts the new patient at the back of their lane
-        Patient p = intakeService.registerPatient(id, firstNameField.getText().trim(),
+        Result<Patient> result = intakeService.registerPatient(patientIdField.getText().trim(), firstNameField.getText().trim(),
                 lastNameField.getText().trim(), age, complaintField.getText().trim(), triageLevel,
                 "Waiting", "Waiting Room", (Integer) arrivalHourSpinner.getValue(),
                 insuranceField.getText().trim());
+
+        //If the result patient does not pass the new checks in IntakeService, the errors will show.
+        if (!result.isSuccess()) {
+            showErrors(List.of(result.getMessage()));
+            return;
+        }
+        //If the result succeeds, patient p is stored as the result's data
+        Patient p = result.getData();
         int position = laneCounts()[p.getTriageLevel()]; // they're the last one in their lane now
         clearForm();
         showMessage(UiKit.displayName(p) + " was registered and is #" + position + " in lane "
