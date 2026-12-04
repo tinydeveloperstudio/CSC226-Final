@@ -30,8 +30,8 @@ This project is a Java application for modeling core hospital operations for the
 
 The application will separate runtime state from storage:
 
-1. `src/data/patients.csv` is the current external source for initial patient data.
-2. `src/data/hospital_map.csv` is the external source for the hospital map data.
+1. `data/patients.csv` is the current external source for initial patient data.
+2. `data/hospital_map.csv` is the external source for the hospital map data.
 3. A future implementation may extend this CSV approach to save patient updates, treatment records, staffing assignments, and hospital graph locations.
 
 Persisted values should use stable identifiers for patients and staff, and serialization should preserve treatment order and graph connections. The persistence layer should validate missing files, malformed rows, duplicate IDs, and invalid required fields.
@@ -43,8 +43,8 @@ src/main/java/
   structures/             Linked queue, linked stack, and hospital graph
   persistence/            Main application entry point
 src/test/java/            JUnit 5 tests
-src/data/patients.csv     Initial patient data
-src/data/hospital_map.csv Initial graph data
+data/patients.csv     Initial patient data
+data/hospital_map.csv Initial graph data
 
 ## Requirements
 
@@ -64,4 +64,4 @@ Run the tests:
 ./mvnw test
 
 Run the application from the project root after compilation:
-java -cp target/classes staff_assignment.Main
+In a local version of the repository (using VS Code), navigate to App.java. Click Run above the Main method of App.java to run the GUI application.
