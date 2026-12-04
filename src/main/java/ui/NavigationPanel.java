@@ -4,6 +4,7 @@ package ui;
 import service.LayoutService;
 import service.LayoutSummary;
 import service.Result;
+import service.Route;
 
 // imports (dependencies)
 import java.awt.BorderLayout;
@@ -14,17 +15,25 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import java.util.List;
 
-// navigation tab (wireframe screen D, hospital map). for the prototype it loads the map through
-// LayoutService and shows how many locations and hallways the graph has. find a route plugs in on the
-// left once Dijkstra is ready. a missing map only breaks this tab, not the rest of the app
+// navigation tab (wireframe screen D, hospital map). the right card loads the map through LayoutService
+// and shows how many locations and hallways the graph has. the left card picks a From and To location
+// and asks LayoutService.findRoute for the shortest route, so no graph logic lives in this panel.
+// a missing map only breaks this tab, not the rest of the app
 public class NavigationPanel extends JPanel {
     private final LayoutService layoutService;
     private final String layoutPath;
     private final JLabel resultLabel = new JLabel(" "); // the counts, or the error
+    private final JComboBox<String> fromBox = new JComboBox<>(); // where you're starting
+    private final JComboBox<String> toBox = new JComboBox<>();   // where you're going
+    private final JButton findRouteButton = UiKit.primaryButton("Find route");
+    private final JLabel routeLabel = new JLabel(" ");  // the stops, or why there's no route
+    private final JLabel weightLabel = new JLabel(" "); // "Total weight: 15"
 
     public NavigationPanel(LayoutService layoutService, String layoutPath) {
         super(new BorderLayout(14, 14));
@@ -32,17 +41,42 @@ public class NavigationPanel extends JPanel {
         this.layoutPath = layoutPath;
         setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
 
-        // left card: find a route, turned off until Dijkstra is ready
+        // left card: pick From and To, then find the shortest route
+        fromBox.setName("routeFrom");
+        toBox.setName("routeTo");
+        findRouteButton.setName("findRouteButton");
+        routeLabel.setName("routeResult");
+        weightLabel.setName("routeWeight");
+        weightLabel.setFont(weightLabel.getFont().deriveFont(java.awt.Font.BOLD));
+        findRouteButton.addActionListener(e -> findRoute());
+
+        JLabel routeTitle = UiKit.title("Find a route", 14f);
+        JLabel routeHint = UiKit.mutedWrapped("Pick where you're starting and where you're going.", 215);
+        JPanel fromField = UiKit.labeled("From", fromBox);
+        JPanel toField = UiKit.labeled("To", toBox);
+        // BoxLayout stretches panels to fill the height unless we cap them
+        for (JPanel field : new JPanel[] { fromField, toField }) {
+            field.setMaximumSize(new Dimension(Integer.MAX_VALUE, field.getPreferredSize().height));
+        }
         JPanel routeBody = new JPanel();
         routeBody.setLayout(new BoxLayout(routeBody, BoxLayout.Y_AXIS));
-        routeBody.add(UiKit.title("Find a route", 14f));
+        for (JComponent part : new JComponent[] { routeTitle, routeHint, fromField, toField,
+                findRouteButton, routeLabel, weightLabel }) {
+            part.setAlignmentX(LEFT_ALIGNMENT);
+        }
+        routeBody.add(routeTitle);
         routeBody.add(Box.createVerticalStrut(8));
-        routeBody.add(UiKit.mutedWrapped("Pick a From and To location and get the shortest route. "
-                + "This turns on once Dijkstra is ready.", 215));
+        routeBody.add(routeHint);
         routeBody.add(Box.createVerticalStrut(10));
-        JButton findRoute = UiKit.primaryButton("Find route");
-        findRoute.setEnabled(false);
-        routeBody.add(findRoute);
+        routeBody.add(fromField);
+        routeBody.add(Box.createVerticalStrut(8));
+        routeBody.add(toField);
+        routeBody.add(Box.createVerticalStrut(12));
+        routeBody.add(findRouteButton);
+        routeBody.add(Box.createVerticalStrut(12));
+        routeBody.add(routeLabel);
+        routeBody.add(Box.createVerticalStrut(4));
+        routeBody.add(weightLabel);
         JPanel routeColumn = new JPanel(new BorderLayout());
         routeColumn.setOpaque(false);
         routeColumn.setPreferredSize(new Dimension(250, 0));
@@ -90,10 +124,66 @@ public class NavigationPanel extends JPanel {
             resultLabel.setForeground(Color.BLACK);
             resultLabel.setText(summary.getLocationCount() + " locations and " + summary.getConnectionCount()
                     + " hallways loaded from " + layoutPath);
+            fillLocations(layoutService.getLocationNames());
         } else {
             resultLabel.setForeground(UiKit.ERROR);
             resultLabel.setText(UiKit.wrap(result.getMessage()
                     + " Routing is off until the file is fixed. The other screens still work.", 560));
+            fillLocations(List.of());
         }
+        showRouteMessage(" ", false);
+        weightLabel.setText(" ");
+    }
+
+    // asks LayoutService for the shortest route and shows the stops and total weight, or the reason it failed
+    private void findRoute() {
+        String from = (String) fromBox.getSelectedItem();
+        String to = (String) toBox.getSelectedItem();
+        Result<Route> result = layoutService.findRoute(from, to);
+        if (result.isSuccess()) {
+            Route route = result.getData();
+            showRouteMessage(route.describe(), false);
+            weightLabel.setText("Total weight: " + route.getTotalWeight());
+        } else {
+            showRouteMessage(result.getMessage(), true);
+            weightLabel.setText(" ");
+        }
+    }
+
+    // refills both dropdowns after a (re)load and keeps what was picked if it's still on the map
+    private void fillLocations(List<String> names) {
+        String oldFrom = (String) fromBox.getSelectedItem();
+        String oldTo = (String) toBox.getSelectedItem();
+        fromBox.removeAllItems();
+        toBox.removeAllItems();
+        for (String name : names) {
+            fromBox.addItem(name);
+            toBox.addItem(name);
+        }
+        if (names.isEmpty()) {
+            findRouteButton.setEnabled(false);
+            return;
+        }
+        findRouteButton.setEnabled(true);
+        // start from the main entrance when we can, since that's where most visitors come in
+        String from = names.contains(oldFrom) ? oldFrom
+                : names.contains("Main Entrance") ? "Main Entrance" : names.get(0);
+        fromBox.setSelectedItem(from);
+        String to = names.contains(oldTo) ? oldTo : null;
+        if (to == null) {
+            for (String name : names) {
+                if (!name.equals(from)) {
+                    to = name;
+                    break;
+                }
+            }
+        }
+        toBox.setSelectedItem(to == null ? from : to);
+    }
+
+    // wrapped text so long routes don't get cut off. red for problems, black for a real route
+    private void showRouteMessage(String text, boolean isError) {
+        routeLabel.setForeground(isError ? UiKit.ERROR : Color.BLACK);
+        routeLabel.setText(text.isBlank() ? " " : UiKit.wrap(text, 215));
     }
 }
