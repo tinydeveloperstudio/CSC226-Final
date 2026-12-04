@@ -29,7 +29,7 @@ Place code in the package and directory that matches its responsibility:
 - `src/main/java/persistence/` - application entry point and persistence integration
 - `src/main/java/` - additional packages when the source package is clearly separate
 - `src/test/java/` - JUnit 5 tests mirroring the main package structure
-- `src/data/` - CSV and other project data files
+- `data/` - CSV and other project data files
 
 Package declarations must match the source directory. Do not commit generated build output from `target/`.
 
