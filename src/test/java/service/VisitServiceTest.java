@@ -140,6 +140,14 @@ public class VisitServiceTest {
     }
 
     @Test
+    void findVisitNeverOpensOne() {
+        assertEquals(null, visits.findVisit("P012")); // looking from the sidebar doesn't create a visit
+        assertTrue(visits.getAllVisits().isEmpty());
+        visits.getVisit("P012");
+        assertEquals("V001", visits.findVisit("P012").getVisitID());
+    }
+
+    @Test
     void removePatientKeepsTheRestOfTheLaneInOrder() {
         assertTrue(waitingRoom.removePatient("P011"));
         assertEquals(List.of("P012", "P013"), waitingIds());

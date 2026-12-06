@@ -8,6 +8,7 @@ import service.LayoutService;
 import service.PatientRegistry;
 import persistence.PersistenceService;
 import service.Result;
+import service.VisitService;
 
 // imports (dependencies)
 import java.awt.BorderLayout;
@@ -42,6 +43,7 @@ public class MainWindow extends JFrame {
     private final PatientRegistry registry;          // find patient by ID
     private final EmergencyWaitingRoom waitingRoom;  // dashboard, patient tab, and the waiting count
     private final LayoutService layoutService;      // navigation tab
+    private final VisitService visitService;        // visit tab
     private final String layoutPath;
 
     // screen switching and the parts of the window that change
@@ -55,7 +57,8 @@ public class MainWindow extends JFrame {
     private final JLabel countsLabel = new JLabel(" ");
 
     public MainWindow(IntakeService intakeService, PatientRegistry registry, EmergencyWaitingRoom waitingRoom,
-                      LayoutService layoutService, String layoutPath, PersistenceService persistence) {
+                      LayoutService layoutService, String layoutPath, PersistenceService persistence,
+                      VisitService visitService) {
         super("Hospital Operations and Navigation");
         this.intakeService = intakeService;
         this.persistence = persistence;
@@ -63,24 +66,40 @@ public class MainWindow extends JFrame {
         this.waitingRoom = waitingRoom;
         this.layoutService = layoutService;
         this.layoutPath = layoutPath;
+        this.visitService = visitService;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // closing the window quits the app
 
         // the dashboard. clicking a patient there shows them in the sidebar
-        DashboardPanel dashboard = new DashboardPanel(waitingRoom, selectedPatient::showPatient);
+        DashboardPanel dashboard = new DashboardPanel(waitingRoom, this::showInSidebar);
 
         // the patient tab. after a new patient gets saved, the dashboard refreshes,
         // the sidebar shows them (like the wireframe says), and the waiting count updates
         PatientPanel patientPanel = new PatientPanel(intakeService, registry, waitingRoom, patient -> {
             dashboard.refresh();
-            selectedPatient.showPatient(patient);
+            showInSidebar(patient);
             updateCounts();
             saveState();
+        });
+
+        // the visit tab. after an assign or complete works, the dashboard and counts refresh and it saves
+        VisitPanel visitPanel = new VisitPanel(visitService, () -> {
+            dashboard.refresh();
+            updateCounts();
+            if (selectedPatient.getShownPatient() != null) {
+                showInSidebar(selectedPatient.getShownPatient()); // the sidebar shows the new status and staff
+            }
+            saveState();
+        });
+        // Open visit in the sidebar jumps to the Visit tab with that patient's visit
+        selectedPatient.setOnOpenVisit(patient -> {
+            visitPanel.showVisit(patient.getPatientID());
+            showScreen("Visit");
         });
 
         // adds the four screens as tabs
         addScreen("Dashboard", dashboard);
         addScreen("Patient", patientPanel);
-        addScreen("Visit", new VisitPanel());
+        addScreen("Visit", visitPanel);
         addScreen("Navigation", new NavigationPanel(layoutService, layoutPath));
         showScreen("Dashboard");
 
@@ -99,6 +118,12 @@ public class MainWindow extends JFrame {
         setMinimumSize(new Dimension(1100, 640));
         setSize(1280, 760);
         setLocationRelativeTo(null);
+    }
+
+    // shows a patient in the sidebar, with their visit's status and staff if they have a visit
+    private void showInSidebar(Patient patient) {
+        selectedPatient.showPatient(patient);
+        selectedPatient.showVisit(visitService.findVisit(patient.getPatientID()));
     }
 
     // switches to a screen by its tab name (like "Patient") and highlights that tab
@@ -214,7 +239,7 @@ public class MainWindow extends JFrame {
         }
         Patient match = registry.getPatientByID(id);
         if (match != null) {
-            selectedPatient.showPatient(match);
+            showInSidebar(match);
         } else {
             selectedPatient.showNotFound(id);
         }
