@@ -160,6 +160,40 @@ public class EmergencyWaitingRoom {
         return totalSize;
     }
 
+    /**
+     * Takes one patient out of their lane, for example when they get assigned staff,
+     * and keeps everyone else in the same FIFO order.
+     *
+     * @return true if they were waiting and got removed; false if they weren't waiting
+     */
+    public boolean removePatient(String patientID) {
+        if (patientID == null) {
+            return false;
+        }
+        List<LinkedQueue<Patient>> lanes = List.of(level1, level2, level3, level4);
+        for (LinkedQueue<Patient> lane : lanes) {
+            if (removeFromLane(lane, patientID)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Cycles through one lane once: everyone goes back in the same order except the patient being removed. O(n)
+    private boolean removeFromLane(LinkedQueue<Patient> lane, String patientID) {
+        int count = lane.size();
+        boolean removed = false;
+        for (int i = 0; i < count; i++) {
+            Patient patient = lane.dequeue();
+            if (!removed && patient.getPatientID().equals(patientID)) {
+                removed = true;
+            } else {
+                lane.enqueue(patient);
+            }
+        }
+        return removed;
+    }
+
     public List<Patient> getWaitingOrder() {
         List<Patient> waitingOrder = new ArrayList<>();
 
