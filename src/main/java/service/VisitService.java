@@ -116,6 +116,11 @@ public class VisitService {
                 + "'s workload is back to " + staff.getCaseLoad() + ".");
     }
 
+    // the patient's newest visit, or null. unlike getVisit this never opens one, so the sidebar can use it
+    public Visit findVisit(String patientID) {
+        return patientID == null ? null : latestVisit(patientID.trim());
+    }
+
     // every visit, oldest first. save and reload part 2 writes these out
     public List<Visit> getAllVisits() {
         return new ArrayList<>(visitsById.values());

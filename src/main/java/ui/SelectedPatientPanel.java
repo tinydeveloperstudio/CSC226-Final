@@ -2,6 +2,9 @@ package ui;
 
 // imports (other files)
 import model.Patient;
+import model.StaffMember;
+import service.Visit;
+import service.VisitStatus;
 
 // imports (dependencies)
 import java.awt.BorderLayout;
@@ -16,6 +19,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import java.util.function.Consumer;
 
 // the at-a-glance sidebar from our research brief (left side of every wireframe screen).
 // shows one patient's key info on every tab. the dashboard, patient tab, and find patient by ID
@@ -35,6 +39,8 @@ public class SelectedPatientPanel extends JPanel {
     private final JLabel locationValue = new JLabel();
     private final JPanel recentCare = new JPanel();
     private final JButton openVisitButton = new JButton("Open visit");
+    private Patient shownPatient;                 // whoever is in the sidebar right now
+    private Consumer<Patient> onOpenVisit = p -> { }; // MainWindow sets this to jump to the Visit tab
 
     public SelectedPatientPanel() {
         super(new BorderLayout());
@@ -85,17 +91,46 @@ public class SelectedPatientPanel extends JPanel {
         top.add(Box.createVerticalStrut(16));
         top.add(recentCare);
 
-        // open visit button at the bottom, turned off until visits exist
+        // open visit button at the bottom, on whenever a patient is showing
+        openVisitButton.setName("openVisitButton");
         openVisitButton.setEnabled(false);
-        openVisitButton.setToolTipText("Visits come after the prototype.");
+        openVisitButton.addActionListener(e -> {
+            if (shownPatient != null) {
+                onOpenVisit.accept(shownPatient);
+            }
+        });
 
         add(top, BorderLayout.NORTH);
         add(openVisitButton, BorderLayout.SOUTH);
         clear();
     }
 
+    // whoever is in the sidebar right now, or null
+    public Patient getShownPatient() {
+        return shownPatient;
+    }
+
+    // swaps in the visit's status and staff once the patient has a visit
+    public void showVisit(Visit visit) {
+        if (visit == null) {
+            return;
+        }
+        VisitStatus status = visit.getStatus();
+        statusValue.setText(status == VisitStatus.WAITING ? "Waiting for staff"
+                : status == VisitStatus.ASSIGNED ? "Assigned" : "Visit complete");
+        StaffMember staff = visit.getAssignedStaff();
+        staffValue.setText(staff == null ? "Not assigned" : staff.getName() + " (" + staff.getStaffId() + ")");
+    }
+
+    // what happens when someone clicks Open visit
+    public void setOnOpenVisit(Consumer<Patient> listener) {
+        onOpenVisit = listener;
+    }
+
     // shows one patient's summary
     public void showPatient(Patient p) {
+        shownPatient = p;
+        openVisitButton.setEnabled(true);
         heading.setText(UiKit.displayName(p));
         subline.setText(p.getAge() + "y, ID " + p.getPatientID());
         triageValue.setIcon(TriageLevels.badge(p.getTriageLevel()));
@@ -111,6 +146,8 @@ public class SelectedPatientPanel extends JPanel {
 
     // what find shows when nobody has that ID
     public void showNotFound(String patientId) {
+        shownPatient = null;
+        openVisitButton.setEnabled(false);
         heading.setText(UiKit.wrap("No patient with ID " + patientId, TEXT_WIDTH));
         subline.setText(UiKit.wrap("Check the ID, or register them as a new patient on the Patient tab.", TEXT_WIDTH));
         details.setVisible(false);
@@ -119,6 +156,8 @@ public class SelectedPatientPanel extends JPanel {
 
     // back to the empty "No patient selected" message
     public void clear() {
+        shownPatient = null;
+        openVisitButton.setEnabled(false);
         heading.setText("No patient selected");
         subline.setText(UiKit.wrap("Find someone by ID, or pick a row on the Dashboard. "
                 + "A patient you register is selected automatically.", TEXT_WIDTH));

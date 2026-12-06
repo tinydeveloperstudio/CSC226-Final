@@ -7,6 +7,8 @@ import service.IntakeService;
 import service.LayoutService;
 import service.PatientRegistry;
 import service.Result;
+import service.StaffRoster;
+import service.VisitService;
 import ui.MainWindow;
 import structures.Graph;
 
@@ -28,6 +30,10 @@ public class App {
         EmergencyWaitingRoom waitingRoom = new EmergencyWaitingRoom();
         IntakeService intakeService = new IntakeService(registry, waitingRoom);
         LayoutService layoutService = new LayoutService(new Graph());
+        // one staff roster and one visit service for the whole app. staff loading (Eliseo's part)
+        // fills this roster from data/staff.csv instead of making a second one
+        StaffRoster roster = new StaffRoster();
+        VisitService visitService = new VisitService(registry, waitingRoom, roster);
 
         // loads the fictional sample patients. until waiting_lanes.csv exists, every one of them
         // starts in the waiting room in file order
@@ -52,7 +58,8 @@ public class App {
 
         // creates a new MainWindow and sets its status message, then makes it visible
         SwingUtilities.invokeLater(() -> {
-            MainWindow window = new MainWindow(intakeService, registry, waitingRoom, layoutService, MAP_PATH, persistence);
+            MainWindow window = new MainWindow(intakeService, registry, waitingRoom, layoutService, MAP_PATH, persistence,
+                    visitService);
             window.setStatus(status, loaded.isSuccess());
             window.setVisible(true);
         });
