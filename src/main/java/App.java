@@ -1,6 +1,7 @@
 // imports (other files)
 import model.Patient;
 import persistence.PatientCsvLoader;
+import persistence.PersistenceService;
 import service.EmergencyWaitingRoom;
 import service.IntakeService;
 import service.LayoutService;
@@ -31,7 +32,10 @@ public class App {
         // loads the fictional sample patients. until waiting_lanes.csv exists, every one of them
         // starts in the waiting room in file order
         PatientCsvLoader loader = new PatientCsvLoader();
-        Result<List<Patient>> loaded = loader.load(PATIENTS_PATH);
+        // saved state from the last run if there is one, otherwise the sample patients
+        PersistenceService persistence = new PersistenceService(PersistenceService.DEFAULT_STATE_DIR, registry);
+        String patientsPath = persistence.patientsPathToLoad(PATIENTS_PATH);
+        Result<List<Patient>> loaded = loader.load(patientsPath);
         final String status;
         if (loaded.isSuccess()) {
             for (Patient patient : loaded.getData()) {
@@ -41,14 +45,14 @@ public class App {
             // mentions skipped rows if there were any
             String skipped = loader.getSkippedRows() == 0 ? ""
                     : " (" + loader.getSkippedRows() + " bad rows skipped, see the console)";
-            status = "Loaded " + loaded.getData().size() + " patients from " + PATIENTS_PATH + skipped;
+            status = "Loaded " + loaded.getData().size() + " patients from " + patientsPath + skipped;
         } else {
             status = loaded.getMessage(); // for example when the file is missing
         }
 
         // creates a new MainWindow and sets its status message, then makes it visible
         SwingUtilities.invokeLater(() -> {
-            MainWindow window = new MainWindow(intakeService, registry, waitingRoom, layoutService, MAP_PATH);
+            MainWindow window = new MainWindow(intakeService, registry, waitingRoom, layoutService, MAP_PATH, persistence);
             window.setStatus(status, loaded.isSuccess());
             window.setVisible(true);
         });

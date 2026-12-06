@@ -1,1 +1,4 @@
 target/
+
+# saved hospital state from running the app (delete it to reset to the sample data)
+data/state/

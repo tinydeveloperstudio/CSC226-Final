@@ -84,7 +84,7 @@ public class PatientCsvLoader {
         }
         String id = required(fields.get(0), "patient ID");
         String[] name = splitName(required(fields.get(1), "name"));
-        int age = wholeNumber(fields.get(2), "age", 0, 120);
+        int age = wholeNumber(fields.get(2), "age", 0, 125); // same limit IntakeService uses
         String complaint = required(fields.get(3), "chief complaint");
         int triageLevel = wholeNumber(fields.get(4), "triage level", 1, 4);
         String stage = fields.get(5).trim();

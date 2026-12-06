@@ -6,6 +6,8 @@ import service.EmergencyWaitingRoom;
 import service.IntakeService;
 import service.LayoutService;
 import service.PatientRegistry;
+import persistence.PersistenceService;
+import service.Result;
 
 // imports (dependencies)
 import java.awt.BorderLayout;
@@ -36,6 +38,7 @@ import javax.swing.UIManager;
 public class MainWindow extends JFrame {
     // services the screens use
     private final IntakeService intakeService;      // patient tab
+    private final PersistenceService persistence;  // saves state after every change that works
     private final PatientRegistry registry;          // find patient by ID
     private final EmergencyWaitingRoom waitingRoom;  // dashboard, patient tab, and the waiting count
     private final LayoutService layoutService;      // navigation tab
@@ -52,9 +55,10 @@ public class MainWindow extends JFrame {
     private final JLabel countsLabel = new JLabel(" ");
 
     public MainWindow(IntakeService intakeService, PatientRegistry registry, EmergencyWaitingRoom waitingRoom,
-                      LayoutService layoutService, String layoutPath) {
+                      LayoutService layoutService, String layoutPath, PersistenceService persistence) {
         super("Hospital Operations and Navigation");
         this.intakeService = intakeService;
+        this.persistence = persistence;
         this.registry = registry;
         this.waitingRoom = waitingRoom;
         this.layoutService = layoutService;
@@ -70,6 +74,7 @@ public class MainWindow extends JFrame {
             dashboard.refresh();
             selectedPatient.showPatient(patient);
             updateCounts();
+            saveState();
         });
 
         // adds the four screens as tabs
@@ -107,6 +112,15 @@ public class MainWindow extends JFrame {
     }
 
     // shows a message on the left of the status bar. turns red when something went wrong
+    // saves right after every change that works, so closing (or crashing) never loses anything.
+    // a failed save only shows a red status, since the patient is still registered for this run
+    private void saveState() {
+        Result<Integer> saved = persistence.saveAll();
+        if (!saved.isSuccess()) {
+            setStatus(saved.getMessage(), false);
+        }
+    }
+
     public void setStatus(String message, boolean ok) {
         statusLabel.setForeground(ok ? UIManager.getColor("Label.foreground") : UiKit.ERROR);
         statusLabel.setText(message);
