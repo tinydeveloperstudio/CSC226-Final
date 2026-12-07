@@ -68,7 +68,8 @@ public class StaffRoster {
             staffIterator = staffTree.iterator();
             while (staffIterator.hasNext()) {
                 StaffMember currentStaff = staffIterator.next();
-                if (isBetterAssignment(currentStaff, lowestCaseLoad)) {
+                if (currentStaff.isAvailable() && //ensures that unavailable staff members are not considered to be picked
+                    isBetterAssignment(currentStaff, lowestCaseLoad)) {
                     lowestCaseLoad = currentStaff;
                 }
             }

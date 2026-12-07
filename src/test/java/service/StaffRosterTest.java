@@ -92,4 +92,13 @@ class StaffRosterTest {
                 () -> roster.addStaff(new StaffMember("S01", "Imposter", Seniority.TECH)));
         assertEquals(5, roster.size());
     }
+    @Test
+    void assignSkipsUnavailableStaff() {
+        nurse1.setAvailable(false);
+
+        StaffMember assigned = roster.assign(Seniority.NURSE);
+
+        assertSame(nurse2, assigned);
+        assertNotSame(nurse1, assigned);
+    }
 }
