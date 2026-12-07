@@ -57,7 +57,7 @@ public class StaffRoster {
     }
 
     // TODO: Pick the least-loaded staff member at or above "required", raise their load by 1, and return them.
-    public Result<StaffMember> assign(Seniority required) {  
+    public StaffMember assign(Seniority required) {  
         if (required == null) {
             throw new NoSuchElementException("Required seniority level cannot be null.");
         }
@@ -68,8 +68,7 @@ public class StaffRoster {
             staffIterator = staffTree.iterator();
             while (staffIterator.hasNext()) {
                 StaffMember currentStaff = staffIterator.next();
-                if (currentStaff.isAvailable() && //ensures that unavailable staff memebers are not considered to be picked
-                    isBetterAssignment(currentStaff, lowestCaseLoad)) {
+                if (isBetterAssignment(currentStaff, lowestCaseLoad)) {
                     lowestCaseLoad = currentStaff;
                 }
             }
@@ -78,11 +77,10 @@ public class StaffRoster {
         //checks if the set staff member is null. If so, it returns null Otherwise it returns the 
         //lowest case load (either the set staff at zero from the beginning, or the staff found in the for loop above)
         if (lowestCaseLoad == null) {
-            return new Result<>(false, null,
-                "No staff members are qualified and available for this task.");
+            throw new NoSuchElementException("No staff members are qualified and available for this task.");
         }
         changeLoad(lowestCaseLoad, lowestCaseLoad.getCaseLoad() + 1);
-        return new Result<>(true, lowestCaseLoad, "Staff assigned successfully.");
+        return lowestCaseLoad;
     }
 
     //Method to check if a staff member is a better choice for taking an assignment
@@ -179,22 +177,14 @@ public class StaffRoster {
     }
 
     // TODO: Call assign(), record the treatment in history with the chosen staffId, and return that staff member.
-    public Result<StaffMember> assignTreatment(String patientID, String treatment, String timestamp, Seniority required) {
+    public StaffMember assignTreatment(String patientID, String treatment, String timestamp, Seniority required) {
         if (required == null || patientID == null || treatment == null || timestamp == null) {
             throw new IllegalArgumentException("Cannot have null values assigned.");
         }
-        Result<StaffMember> result = assign(required);
-        if (!result.isSuccess()) {
-            return result;
-        }
-        StaffMember assignedStaff = result.getData();
-        history.addTreatment(
-            patientID,
-            treatment,
-            timestamp,
-            assignedStaff.getStaffId()
-        );
-        return result;
+        StaffMember assignedStaff = assign(required);
+        String assignedStaffId = assignedStaff.getStaffId();
+        history.addTreatment(patientID, treatment, timestamp, assignedStaffId);
+        return assignedStaff;
     }
 
     // TODO: Pop the globally most recent treatment with your Week 3 undo, release whoever performed it, and return them (null if none).
@@ -214,7 +204,7 @@ public class StaffRoster {
     }
 
     // TODO: Return the staff member with this staffId, or null if they are not in the roster.
-    private StaffMember findById(String staffId) {
+    public StaffMember findById(String staffId) {
         if (staffId == null) {
             return null;
         }

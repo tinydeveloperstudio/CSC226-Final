@@ -10,7 +10,6 @@ package service;
 import model.Patient;
 import model.StaffMember;
 import model.Seniority;
-import service.Result;
 
 public class Visit {
     private Patient patient;
@@ -72,11 +71,8 @@ public class Visit {
         if (status != VisitStatus.WAITING) {
             return null;
         }
-        Result<StaffMember> result = roster.assign(required);
-        if (!result.isSuccess()) {
-            return null;
-        }
-        assignedStaff = result.getData();
+        StaffMember staff = roster.assign(required);
+        assignedStaff = staff;
         status = VisitStatus.ASSIGNED;
         return assignedStaff;
     }

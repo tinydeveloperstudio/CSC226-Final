@@ -19,7 +19,7 @@ public class StaffCsvLoader {
 
     private static final Logger LOG = Logger.getLogger(StaffCsvLoader.class.getName());
 
-    private static final int COLUMN_COUNT = 4;
+    private static final int COLUMN_COUNT = 5;
     private static final String HEADER_START = "staffId";
     private static final char BYTE_ORDER_MARK = '﻿';
 
@@ -85,6 +85,7 @@ public class StaffCsvLoader {
         String name = fields.get(1).trim();
         String seniorityValue = fields.get(2).trim();
         String caseLoadValue = fields.get(3).trim();
+        String availableValue = fields.get(4).trim();
 
         if (staffId.isEmpty() || name.isEmpty()) {
             throw new IllegalArgumentException("Staff ID and name cannot be blank");
@@ -93,7 +94,7 @@ public class StaffCsvLoader {
         Seniority seniority;
 
         try {
-            seniority = Seniority.valueOf(seniorityValue); //converts text such as "NURSE" into Seniority.NURSE
+            seniority = Seniority.valueOf(seniorityValue);
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Invalid seniority: " + seniorityValue);
         }
@@ -101,7 +102,7 @@ public class StaffCsvLoader {
         int caseLoad;
 
         try {
-            caseLoad = Integer.parseInt(caseLoadValue); //converts the CSV text "1" into the integer 1.
+            caseLoad = Integer.parseInt(caseLoadValue);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Invalid case load: " + caseLoadValue);
         }
@@ -110,15 +111,20 @@ public class StaffCsvLoader {
             throw new IllegalArgumentException("Case load cannot be negative");
         }
 
-        StaffMember staff = new StaffMember(staffId, name, seniority); //creating staff member
+        boolean available;
+
+        if (availableValue.equalsIgnoreCase("true")) {
+            available = true;
+        } else if (availableValue.equalsIgnoreCase("false")) {
+            available = false;
+        } else {
+            throw new IllegalArgumentException("Invalid availability: " + availableValue);
+        }
+
+        StaffMember staff = new StaffMember(staffId, name, seniority);
         staff.setCaseLoad(caseLoad);
+        staff.setAvailable(available);
 
         return staff;
     }
-    public int getSkippedRows() {
-        return skippedRows;
-    }
-
-
-
 }
