@@ -1,0 +1,6 @@
+staffId,name,seniority,caseLoad,available
+S01,Aisha Patel,TECH,0,true
+S02,Nina Rivera,NURSE,1,false
+S03,James Kim,RESIDENT,0,true
+S04,Mei Chen,NURSE,0,false
+S05,Omar Haddad,NURSE,0,true

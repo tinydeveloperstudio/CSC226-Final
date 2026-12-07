@@ -68,7 +68,8 @@ public class StaffRoster {
             staffIterator = staffTree.iterator();
             while (staffIterator.hasNext()) {
                 StaffMember currentStaff = staffIterator.next();
-                if (isBetterAssignment(currentStaff, lowestCaseLoad)) {
+                if (currentStaff.isAvailable() && //ensures that unavailable staff members are not considered to be picked
+                    isBetterAssignment(currentStaff, lowestCaseLoad)) {
                     lowestCaseLoad = currentStaff;
                 }
             }
@@ -117,7 +118,11 @@ public class StaffRoster {
 
     // TODO: Return how many staff members are in the roster.
     public int size() {
-        return tiers.size() + 1;
+        int totalStaff = 0;
+        for (TreeSet<StaffMember> staffTree : tiers.values()) {
+        totalStaff += staffTree.size();
+        }
+        return totalStaff;
     }
 
     // TODO: Print each tier, most senior first, listing its staff in order.
@@ -177,7 +182,6 @@ public class StaffRoster {
         if (required == null || patientID == null || treatment == null || timestamp == null) {
             throw new IllegalArgumentException("Cannot have null values assigned.");
         }
-
         StaffMember assignedStaff = assign(required);
         String assignedStaffId = assignedStaff.getStaffId();
         history.addTreatment(patientID, treatment, timestamp, assignedStaffId);
@@ -201,7 +205,7 @@ public class StaffRoster {
     }
 
     // TODO: Return the staff member with this staffId, or null if they are not in the roster.
-    private StaffMember findById(String staffId) {
+    public StaffMember findById(String staffId) {
         if (staffId == null) {
             return null;
         }

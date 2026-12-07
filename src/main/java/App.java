@@ -1,6 +1,7 @@
 // imports (other files)
 import model.Patient;
 import persistence.PatientCsvLoader;
+import persistence.StaffCsvLoader;
 import persistence.PersistenceService;
 import service.EmergencyWaitingRoom;
 import service.IntakeService;
@@ -33,6 +34,9 @@ public class App {
         // one staff roster and one visit service for the whole app. staff loading (Eliseo's part)
         // fills this roster from data/staff.csv instead of making a second one
         StaffRoster roster = new StaffRoster();
+        StaffCsvLoader staffLoader = new StaffCsvLoader();
+        Result<Integer> staffResult = staffLoader.load(StaffCsvLoader.DEFAULT_PATH, roster);
+        System.out.println(staffResult.getMessage());
         VisitService visitService = new VisitService(registry, waitingRoom, roster);
 
         // loads the fictional sample patients. until waiting_lanes.csv exists, every one of them

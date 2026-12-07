@@ -5,12 +5,14 @@ public class StaffMember implements Comparable<StaffMember> {
     private final String name;
     private final Seniority seniority;
     private int caseLoad;
+    private boolean available;
 
     public StaffMember(String staffId, String name, Seniority seniority) {
         this.staffId = staffId;
         this.name = name;
         this.seniority = seniority;
         this.caseLoad = 0;
+        this.available = true;
     }
 
     public String getStaffId() {
@@ -27,6 +29,14 @@ public class StaffMember implements Comparable<StaffMember> {
 
     public int getCaseLoad() {
         return caseLoad;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
     }
 
     // Set to public for classes outside of package to have access

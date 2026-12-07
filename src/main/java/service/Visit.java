@@ -71,7 +71,6 @@ public class Visit {
         if (status != VisitStatus.WAITING) {
             return null;
         }
-
         StaffMember staff = roster.assign(required);
         assignedStaff = staff;
         status = VisitStatus.ASSIGNED;
