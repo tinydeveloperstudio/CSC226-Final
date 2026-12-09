@@ -116,6 +116,16 @@ public class StaffRoster {
         changeLoad(staff, staff.getCaseLoad() - 1);
     }
 
+    // save and reload: puts back one active assignment for this exact staff member after a restart.
+    // workloads aren't saved. they're rebuilt as the staff file's starting load plus one for every
+    // visit that is still ASSIGNED, so the saved assignments and the workloads can never disagree
+    public void restoreAssignment(StaffMember staff) {
+        if (staff == null || findById(staff.getStaffId()) != staff) {
+            throw new IllegalArgumentException("Can only restore an assignment for a staff member in this roster.");
+        }
+        changeLoad(staff, staff.getCaseLoad() + 1);
+    }
+
     // TODO: Return how many staff members are in the roster.
     public int size() {
         int totalStaff = 0;
