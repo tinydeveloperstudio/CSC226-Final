@@ -121,9 +121,26 @@ public class VisitService {
         return patientID == null ? null : latestVisit(patientID.trim());
     }
 
-    // every visit, oldest first. save and reload part 2 writes these out
+    // every visit, oldest first. PersistenceService writes these out
     public List<Visit> getAllVisits() {
         return new ArrayList<>(visitsById.values());
+    }
+
+    // save and reload: takes back a visit that was saved last run. it keeps the saved visit ID and makes
+    // sure new visits keep counting up from there, so a restart never hands out a duplicate ID
+    public void restoreVisit(Visit visit) {
+        if (visit == null) {
+            throw new IllegalArgumentException("Can't restore a missing visit.");
+        }
+        String visitId = visit.getVisitID();
+        if (visitsById.containsKey(visitId)) {
+            throw new IllegalArgumentException("Visit " + visitId + " was already loaded.");
+        }
+        visitsById.put(visitId, visit);
+        latestVisitByPatient.put(visit.getPatient().getPatientID(), visitId); // rows are oldest first, so the last one wins
+        if (visitId.matches("V\\d+")) {
+            nextVisitNumber = Math.max(nextVisitNumber, Integer.parseInt(visitId.substring(1)) + 1);
+        }
     }
 
     private Visit openVisit(Patient patient) {

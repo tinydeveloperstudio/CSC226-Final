@@ -6,11 +6,7 @@ import service.Result;
 
 // imports (dependencies)
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,17 +32,7 @@ public class PatientCsvWriter {
         }
 
         try {
-            if (target.getParent() != null) {
-                Files.createDirectories(target.getParent());
-            }
-            // write a temp file first and then swap it in, so a crash mid-save never leaves half a file
-            Path temp = target.resolveSibling(target.getFileName() + ".tmp");
-            Files.write(temp, lines, StandardCharsets.UTF_8);
-            try {
-                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
-            }
+            AtomicFile.write(target, lines); // temp file first, then swapped in, so a crash never leaves half a file
         } catch (IOException e) {
             return new Result<>(false, null, "Couldn't save patients to " + path + ": " + e.getMessage());
         }
