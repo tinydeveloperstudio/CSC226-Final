@@ -15,7 +15,7 @@ import model.StaffMember;
 
 public class StaffRoster {
     // Week 3 stack-based history; every assignment is recorded here so it can be undone.
-    private final TreatmentHistory history = new TreatmentHistory();
+    private final TreatmentHistory history;
 
     // Outer map groups staff by seniority; each inner set is sorted by StaffMember's ordering.
     private final TreeMap<Seniority, TreeSet<StaffMember>> tiers = new TreeMap<>();
@@ -188,6 +188,34 @@ public class StaffRoster {
         return assignedStaff;
     }
 
+    public StaffMember assignTreatment(String patientID, String treatment,
+        String timestamp, Seniority required, String visitID) {
+
+        if (required == null || patientID == null || treatment == null
+                || timestamp == null || visitID == null) {
+            throw new IllegalArgumentException("Cannot have null values assigned.");
+        }
+
+        StaffMember assignedStaff = assign(required);
+        String assignedStaffId = assignedStaff.getStaffId();
+
+        history.addTreatment(patientID, treatment, timestamp,
+                assignedStaffId, visitID);
+
+        return assignedStaff;
+    }
+
+    public void recordTreatment(String patientID, String treatment,
+        String timestamp, String performedBy, String visitID) {
+
+        if (patientID == null || treatment == null || timestamp == null
+                || performedBy == null || visitID == null) {
+            throw new IllegalArgumentException("Cannot have null values assigned.");
+        }
+
+        history.addTreatment(patientID, treatment, timestamp, performedBy, visitID);
+}
+
     // TODO: Pop the globally most recent treatment with your Week 3 undo, release whoever performed it, and return them (null if none).
     public StaffMember undoLastAssignment() {
         TreatmentRecord record = history.undoLastAssignment();
@@ -246,5 +274,16 @@ public class StaffRoster {
         }
 
         return null;
+    }
+
+    public StaffRoster() {
+        this(new TreatmentHistory());
+    }
+    
+    public StaffRoster(TreatmentHistory history) {
+        if (history == null) {
+            throw new IllegalArgumentException("TreatmentHistory cannot be null.");
+        }
+        this.history = history;
     }
 }

@@ -12,6 +12,7 @@ import service.StaffRoster;
 import service.VisitService;
 import ui.MainWindow;
 import structures.Graph;
+import service.TreatmentHistory;
 
 
 // imports (dependencies)
@@ -33,7 +34,8 @@ public class App {
         LayoutService layoutService = new LayoutService(new Graph());
         // one staff roster and one visit service for the whole app. staff loading (Eliseo's part)
         // fills this roster from data/staff.csv instead of making a second one
-        StaffRoster roster = new StaffRoster();
+        TreatmentHistory history = new TreatmentHistory();
+        StaffRoster roster = new StaffRoster(history);
         StaffCsvLoader staffLoader = new StaffCsvLoader();
         Result<Integer> staffResult = staffLoader.load(StaffCsvLoader.DEFAULT_PATH, roster);
         System.out.println(staffResult.getMessage());
