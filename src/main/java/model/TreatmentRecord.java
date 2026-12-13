@@ -26,7 +26,7 @@ public class TreatmentRecord {
         this.performedBy = performedBy;
     }
 
-    public TreatmentRecord(String patientID, String treatmentName, String timeStamp, String performedBy, String visitId ) {
+    public TreatmentRecord(String patientID, String treatmentName, String timestamp, String performedBy, String visitId ) {
         this.patientID = patientID;
         this.treatmentName = treatmentName;
         this.timestamp = timestamp;
