@@ -26,25 +26,34 @@ This project is a Java application for modeling core hospital operations for the
 - `Graph` represents hospital locations and connections for navigation and routing.
 - Java collections such as trees and maps support ordered staff rosters and efficient staff lookup.
 
-## Persistence Plan
+## Data and Persistence
 
-The application will separate runtime state from storage:
+The application loads its sample data from the project-root `data/` directory:
 
-1. `data/patients.csv` is the current external source for initial patient data.
-2. `data/hospital_map.csv` is the external source for the hospital map data.
-3. A future implementation may extend this CSV approach to save patient updates, treatment records, staffing assignments, and hospital graph locations.
+- `data/patients.csv` contains the initial patient records.
+- `data/staff.csv` contains the initial staff roster.
+- `data/hospital_map.csv` contains the hospital layout and connections.
 
-Persisted values should use stable identifiers for patients and staff, and serialization should preserve treatment order and graph connections. The persistence layer should validate missing files, malformed rows, duplicate IDs, and invalid required fields.
+Saved application state is kept separately in `data/state/`, so the sample files remain unchanged:
+
+- `data/state/patients.csv` stores patient state.
+- `data/state/visits.csv` stores visit history.
+- `data/state/waiting_lanes.csv` stores patients still waiting for care.
 
 ## Project Structure
+App.java                     Main application entry point
 src/main/java/
   model/                  Patient and staff domain models
   service/                Registry, waiting room, roster, and history services
   structures/             Linked queue, linked stack, and hospital graph
-  persistence/            Main application entry point
+  persistence/            CSV loading and saved-state persistence
 src/test/java/            JUnit 5 tests
-data/patients.csv     Initial patient data
-data/hospital_map.csv Initial graph data
+data/patients.csv              Initial patient data
+data/staff.csv                 Initial staff roster
+data/hospital_map.csv          Initial hospital layout
+data/state/patients.csv        Saved patient state
+data/state/visits.csv          Saved visit history
+data/state/waiting_lanes.csv   Saved waiting-room state
 
 ## Requirements
 
@@ -63,5 +72,7 @@ Compile the project:
 Run the tests:
 ./mvnw test
 
-Run the application from the project root after compilation:
-In a local version of the repository (using VS Code), navigate to App.java. Click Run above the Main method of App.java to run the GUI application.
+Run the application from the project root:
+./mvnw compile exec:java
+
+You can also run the application by opening App.java and hitting Run above the main method.
