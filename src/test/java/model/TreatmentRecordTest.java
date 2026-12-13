@@ -32,6 +32,6 @@ class TreatmentRecordTest {
                 "P001", "X-ray", "2026-09-27 09:15", "S03", "V001"
         );
 
-        assertEquals("V001", record.getVisitId());
+        assertSame("V001", record.getVisitId());
     }
 }
