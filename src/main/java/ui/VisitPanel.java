@@ -97,6 +97,7 @@ public class VisitPanel extends JPanel {
 
         // complete: lowers the staff member's workload once
         completeButton.addActionListener(e -> complete());
+        recordButton.addActionListener(e -> recordCare());
         JPanel completeRow = row(completeButton);
 
         // record care turns on once care records are linked to visits (Eliseo's part)
@@ -174,6 +175,22 @@ public class VisitPanel extends JPanel {
             onChange.run();
         }
     }
+    private void recordCare() {
+        if (currentPatientId == null) {
+            showMessage("Open a patient's visit first.", true);
+            return;
+        }
+
+        Result<String> result = visitService.recordCare(
+                currentPatientId, careField.getText());
+
+        showMessage(result.getMessage(), !result.isSuccess());
+
+        if (result.isSuccess()) {
+            careField.setText("");
+            onChange.run();
+        }
+    }
 
     // redraws the details after an action, without replacing the action's message
     private void refreshVisit() {
@@ -194,6 +211,12 @@ public class VisitPanel extends JPanel {
         staffValue.setText(staff == null ? "Not assigned"
                 : staff.getName() + " (" + staff.getStaffId() + ", " + staff.getSeniority()
                         + ")  ·  workload " + staff.getCaseLoad());
+
+        boolean canRecordCare = visit.getStatus() == VisitStatus.ASSIGNED;
+        
+        careField.setEnabled(canRecordCare);
+        recordButton.setEnabled(canRecordCare);
+
         details.setVisible(true);
         actions.setVisible(true);
     }

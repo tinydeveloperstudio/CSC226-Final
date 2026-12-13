@@ -28,6 +28,11 @@ public class TreatmentHistory {
         allRecords.push(record);
     }
 
+    public void addTreatment(String patientID, String treatment, String timestamp, String performedBy, String visitID) {
+        TreatmentRecord record = new TreatmentRecord(patientID, treatment, timestamp, performedBy, visitID);
+        allRecords.push(record);
+    }
+
     /**
      *Removes and returns the newest record in the hospital-wide log.
      *

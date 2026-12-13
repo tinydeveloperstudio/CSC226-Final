@@ -11,6 +11,7 @@ import service.StaffRoster;
 import service.VisitService;
 import ui.MainWindow;
 import structures.Graph;
+import service.TreatmentHistory;
 
 
 // imports (dependencies)
@@ -30,7 +31,8 @@ public class App {
         IntakeService intakeService = new IntakeService(registry, waitingRoom);
         LayoutService layoutService = new LayoutService(new Graph());
         // one staff roster and one visit service for the whole app
-        StaffRoster roster = new StaffRoster();
+        TreatmentHistory history = new TreatmentHistory();
+        StaffRoster roster = new StaffRoster(history);
         VisitService visitService = new VisitService(registry, waitingRoom, roster);
 
         // rebuilds staff, patients, visits, workloads, and the waiting lanes. it reads data/state/ when there's

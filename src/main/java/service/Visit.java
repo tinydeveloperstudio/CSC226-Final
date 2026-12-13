@@ -11,6 +11,7 @@ import model.Patient;
 import model.StaffMember;
 import model.Seniority;
 
+
 public class Visit {
     private Patient patient;
     private VisitStatus status = VisitStatus.WAITING;

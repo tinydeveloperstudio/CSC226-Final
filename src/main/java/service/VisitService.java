@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.time.LocalDateTime;
 
 // ties visits to the rest of the hospital, and the Visit tab only talks to this class.
 //  - every waiting patient gets one open visit, made the first time someone looks it up
@@ -92,6 +93,34 @@ public class VisitService {
         waitingRoom.removePatient(visit.getPatient().getPatientID());
         return new Result<>(true, staff, staff.getName() + " (" + staff.getStaffId() + ") was assigned to visit "
                 + visitId + ". Their workload is now " + staff.getCaseLoad() + ".");
+    }
+
+    public Result<String> recordCare(String patientID, String treatment) {
+        if (patientID == null || patientID.isBlank()
+                || treatment == null || treatment.isBlank()) {
+            return new Result<>(false, null, "Enter a patient ID and care action.");
+        }
+
+        Visit visit = latestVisit(patientID.trim());
+
+        if (visit == null || visit.getStatus() != VisitStatus.ASSIGNED) {
+            return new Result<>(false, null, "A visit with assigned staff is required.");
+        }
+
+        StaffMember staff = visit.getAssignedStaff();
+
+        String timestamp = LocalDateTime.now().toString();
+
+        roster.recordTreatment(
+            visit.getPatient().getPatientID(),
+            treatment.trim(),
+            timestamp,
+            staff.getStaffId(),
+            visit.getVisitID()
+        );
+
+        return new Result<>(true, treatment.trim(),
+                "Care action recorded for visit " + visit.getVisitID() + ".");
     }
 
     // completes the patient's visit and lowers the staff member's workload. a second try is turned away
