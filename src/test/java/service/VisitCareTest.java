@@ -75,4 +75,27 @@ public class VisitCareTest {
         assertTrue(visits.completeVisit("P012").isSuccess());
         assertEquals(List.of("ECG"), names(visits.getCare("P012")));
     }
+
+    @Test
+    void dashboardStaffListHasEveryoneSortedByIdIncludingOffShift() {
+        StaffMember offShift = new StaffMember("S03", "Off Shift", Seniority.NURSE);
+        offShift.setAvailable(false);
+        roster.addStaff(offShift);
+        List<String> ids = new ArrayList<>();
+        for (StaffMember staff : visits.getStaff()) {
+            ids.add(staff.getStaffId());
+        }
+        assertEquals(List.of("S03", "S04", "S05"), ids);
+        assertEquals(1, visits.getStaff().get(1).getCaseLoad()); // S04 has P012
+    }
+
+    @Test
+    void dashboardRecentCareIsHospitalWideNewestFirstAndCapped() {
+        visits.recordCare("P012", "Vitals check");
+        visits.recordCare("P011", "Ice pack");
+        visits.recordCare("P012", "ECG");
+        assertEquals(List.of("ECG", "Ice pack", "Vitals check"), names(visits.getRecentCare(5)));
+        assertEquals(List.of("ECG", "Ice pack"), names(visits.getRecentCare(2)));
+        assertEquals(3, roster.getTreatmentHistory().getRecordsNewestFirst().size()); // nothing popped
+    }
 }

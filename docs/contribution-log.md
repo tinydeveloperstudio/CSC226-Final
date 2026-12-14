@@ -1,4 +1,29 @@
 Austin Contribution Log:
+November 23rd, 2026 - Pull request #20 for the GUI shell with the four tabs, the patient CSV loader, and the CsvUtil parser.
+November 23rd, 2026 - Pull request #24 to fix the main build and the persistence service tests.
+November 23rd, 2026 - Pull request #25 to remove the package line from App so ./mvnw exec:java can find it.
+November 24th, 2026 - Pull request #29 for the GUI graph loader test.
+December 3rd, 2026  - Pull request #46 to move the README and docs folder to the repo root and fix the data paths.
+December 4th, 2026  - Pull request #50 for the Navigation tab, the Route class, and LayoutService.findRoute. Turned on the
+                      Main Entrance to Patient Room Wing weight 15 test.
+December 6th, 2026  - Reviewed pull request #54 from Beck for the Visit class. Asked for a visit ID, a reload constructor that
+                      rejects assigned visits with no staff, no println, and assertEquals for caseloads.
+December 6th, 2026  - Pull request #53 for save and reload part 1, so patients survive a restart through data/state/.
+December 6th, 2026  - Pull request #55 for VisitService (open, assign, and complete with an exactly-once workload change) and
+                      removing an assigned patient from their lane.
+December 6th, 2026  - Pull request #56 for the Visit tab, with Open visit from the sidebar.
+December 6th, 2026  - Reviewed Eliseo's staff loading pull requests and requested changes twice (tests that didn't compile,
+                      then a dropped availability check) before it merged as #59.
+December 9th, 2026  - Pull request #60 for save and reload part 2: visits, exact waiting-lane order, and workloads rebuilt
+                      from active assignments, with reconstruction tests.
+December 9th, 2026  - Pull request #61 to stop tracking the Mac .DS_Store file.
+December 13th, 2026 - Reviewed pull request #64 from Eliseo for care actions. Caught null timestamps on every care record and
+                      a merge that would have loaded staff twice.
+December 13th, 2026 - Reviewed Beck's pull request #66 for saving care history through a restart.
+December 13th, 2026 - Pull request #67 to show each visit's care on the Visit tab and in the sidebar, newest first.
+December 13th, 2026 - Pull request to replace the Dashboard placeholders with the staff list, recent care across the
+                      hospital, and an Open visit button for the next patient.
+December 13th, 2026 - Took the six workflow screenshots and filled in Section 2 of the report.
 
 
 Beck Contribution Log:

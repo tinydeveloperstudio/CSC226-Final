@@ -26,7 +26,10 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 
 import model.Patient;
+import model.StaffMember;
+import model.TreatmentRecord;
 import service.EmergencyWaitingRoom;
+import service.VisitService;
 
 // dashboard tab (wireframe screen A, the waiting room). shows who's next, then every waiting patient
 // grouped by lane (lane 1 first, first-come first-served inside each lane). it only reads from the
@@ -46,11 +49,24 @@ public class DashboardPanel extends JPanel {
     private final JLabel nextBadge = new JLabel();
     private final JLabel nextName = UiKit.title(" ", 15f);
     private final JLabel nextDetail = UiKit.muted(" ");
+    private final JButton openNextButton = UiKit.primaryButton("Open visit");
+    private final JLabel staffList = new JLabel(" ");
+    private final JLabel recentCareList = new JLabel(" ");
+    private final VisitService visitService;
+    private Patient nextPatient; // first in line, or null when nobody is waiting
 
-    // onPatientSelected runs when someone clicks a patient (the main window uses it to fill the sidebar)
-    public DashboardPanel(EmergencyWaitingRoom waitingRoom, Consumer<Patient> onPatientSelected) {
+    // onPatientSelected runs when someone clicks a patient (the main window uses it to fill the sidebar).
+    // onOpenVisit runs when someone clicks Open visit on the next patient card
+    public DashboardPanel(EmergencyWaitingRoom waitingRoom, VisitService visitService,
+            Consumer<Patient> onPatientSelected, Consumer<Patient> onOpenVisit) {
         super(new BorderLayout(14, 14));
         this.waitingRoom = waitingRoom;
+        this.visitService = visitService;
+        openNextButton.addActionListener(e -> {
+            if (nextPatient != null) {
+                onOpenVisit.accept(nextPatient);
+            }
+        });
         setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
 
         // next patient on top, waiting list in the middle, staff and recent actions on the right
@@ -71,6 +87,8 @@ public class DashboardPanel extends JPanel {
         listCards.show(listArea, waiting.isEmpty() ? EMPTY_CARD : TABLE_CARD);
 
         // next patient card shows the first person in line, or a message if nobody's waiting
+        nextPatient = waiting.isEmpty() ? null : waiting.get(0);
+        openNextButton.setEnabled(nextPatient != null);
         if (waiting.isEmpty()) {
             nextBadge.setIcon(null);
             nextName.setText("No one is waiting");
@@ -81,6 +99,38 @@ public class DashboardPanel extends JPanel {
             nextName.setText(UiKit.displayName(next));
             nextDetail.setText(next.getChiefComplaint() + ", arrived " + UiKit.hour(next.getArrivalHour()));
         }
+
+        staffList.setText(staffText(visitService.getStaff()));
+        recentCareList.setText(recentCareText(visitService.getRecentCare(5)));
+    }
+
+    // two short lines per staff member: their name, then their level and workload, or "off shift"
+    private static String staffText(List<StaffMember> staff) {
+        if (staff.isEmpty()) {
+            return "No staff loaded";
+        }
+        StringBuilder html = new StringBuilder("<html>");
+        for (int i = 0; i < staff.size(); i++) {
+            StaffMember s = staff.get(i);
+            String level = s.getSeniority().name().charAt(0) + s.getSeniority().name().substring(1).toLowerCase();
+            String load = s.isAvailable() ? "workload " + s.getCaseLoad() : "off shift";
+            html.append(i == 0 ? "" : "<br>").append(UiKit.escapeHtml(s.getName()))
+                    .append("<br><font color='#6b7280'>").append(level).append("  \u00b7  ").append(load).append("</font>");
+        }
+        return html.append("</html>").toString();
+    }
+
+    // the newest care across the hospital, newest first, each with its patient ID
+    private static String recentCareText(List<TreatmentRecord> care) {
+        if (care.isEmpty()) {
+            return "No care recorded yet";
+        }
+        StringBuilder html = new StringBuilder("<html>");
+        for (int i = 0; i < care.size(); i++) {
+            html.append(i == 0 ? "" : "<br>").append(care.get(i).getPatientID()).append("  \u00b7  ")
+                    .append(UiKit.careLine(care.get(i)));
+        }
+        return html.append("</html>").toString();
     }
 
     // builds the "next patient" card across the top
@@ -97,12 +147,11 @@ public class DashboardPanel extends JPanel {
         left.add(nextBadge, BorderLayout.WEST);
         left.add(text, BorderLayout.CENTER);
 
-        // right side: assign and call, turned off until staff assignment is connected
-        JButton assignButton = UiKit.primaryButton("Assign and call");
-        assignButton.setEnabled(false);
+        // right side: opens the next patient's visit on the Visit tab, where staff get assigned
+        openNextButton.setName("openNextVisitButton");
         JPanel right = new JPanel(new BorderLayout(0, 4));
-        right.add(assignButton, BorderLayout.NORTH);
-        right.add(UiKit.muted("Staff assignment comes after the prototype."), BorderLayout.SOUTH);
+        right.add(openNextButton, BorderLayout.NORTH);
+        right.add(UiKit.muted("Assign staff from their visit."), BorderLayout.SOUTH);
 
         JPanel body = new JPanel(new BorderLayout());
         body.add(left, BorderLayout.WEST);
@@ -161,25 +210,29 @@ public class DashboardPanel extends JPanel {
         return card;
     }
 
-    // right column with the two placeholder cards
+    // right column: the staff roster with workloads, and the newest care across the hospital
     private JPanel buildSideColumn() {
         JPanel column = new JPanel(new GridLayout(2, 1, 0, 14));
         column.setOpaque(false);
         column.setPreferredSize(new Dimension(250, 0));
-        column.add(placeholderCard("Staff on shift", "The staff list and each person's load show up here once "
-                + "staff assignment is connected."));
-        column.add(placeholderCard("Recent actions", "The newest assignments and care records, plus Undo, "
-                + "show up here after the prototype."));
+        staffList.setName("dashboardStaff");
+        recentCareList.setName("dashboardRecentCare");
+        column.add(sideCard("Staff", "Workloads and who's off shift", staffList));
+        column.add(sideCard("Recent care", "All visits, newest first", recentCareList));
         return column;
     }
 
-    // a card with a title and a gray note
-    private static JPanel placeholderCard(String title, String note) {
+    // a card with a title, a gray note, and the label that refresh() fills in
+    private static JPanel sideCard(String title, String note, JLabel content) {
         JPanel body = new JPanel();
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
         body.add(UiKit.title(title, 14f));
+        body.add(UiKit.mutedWrapped(note, 210));
         body.add(Box.createVerticalStrut(8));
-        body.add(UiKit.mutedWrapped(note, 215));
+        body.add(content);
+        for (Component part : body.getComponents()) {
+            ((javax.swing.JComponent) part).setAlignmentX(LEFT_ALIGNMENT);
+        }
         JPanel wrapper = new JPanel(new BorderLayout());
         wrapper.add(body, BorderLayout.NORTH); // keeps the text at the top of the card
         return UiKit.card(wrapper);
