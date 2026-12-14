@@ -167,6 +167,17 @@ public class VisitService {
         return care;
     }
 
+    // the whole staff roster for the Dashboard, sorted by staff ID, including anyone off shift
+    public List<StaffMember> getStaff() {
+        return roster.getAllStaff();
+    }
+
+    // the newest care actions across the whole hospital, newest first, at most max of them
+    public List<TreatmentRecord> getRecentCare(int max) {
+        List<TreatmentRecord> all = roster.getTreatmentHistory().getRecordsNewestFirst();
+        return new ArrayList<>(all.subList(0, Math.min(Math.max(max, 0), all.size())));
+    }
+
     // every visit, oldest first. PersistenceService writes these out
     public List<Visit> getAllVisits() {
         return new ArrayList<>(visitsById.values());

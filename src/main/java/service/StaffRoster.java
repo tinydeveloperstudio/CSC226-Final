@@ -243,6 +243,16 @@ public class StaffRoster {
     }
 
     // TODO: Return the staff member with this staffId, or null if they are not in the roster.
+    // every staff member, sorted by staff ID, as a new list. reading it never changes the roster
+    public java.util.List<StaffMember> getAllStaff() {
+        java.util.List<StaffMember> all = new java.util.ArrayList<>();
+        for (TreeSet<StaffMember> tier : tiers.values()) {
+            all.addAll(tier);
+        }
+        all.sort(java.util.Comparator.comparing(StaffMember::getStaffId));
+        return all;
+    }
+
     public StaffMember findById(String staffId) {
         if (staffId == null) {
             return null;

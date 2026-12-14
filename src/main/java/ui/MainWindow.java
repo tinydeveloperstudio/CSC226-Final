@@ -55,6 +55,7 @@ public class MainWindow extends JFrame {
     private final JTextField findField = new JTextField(14);
     private final JLabel statusLabel = new JLabel(" ");
     private final JLabel countsLabel = new JLabel(" ");
+    private VisitPanel visitPanel; // set once in the constructor, used by Open visit on the sidebar and dashboard
 
     public MainWindow(IntakeService intakeService, PatientRegistry registry, EmergencyWaitingRoom waitingRoom,
                       LayoutService layoutService, String layoutPath, PersistenceService persistence,
@@ -69,8 +70,9 @@ public class MainWindow extends JFrame {
         this.visitService = visitService;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // closing the window quits the app
 
-        // the dashboard. clicking a patient there shows them in the sidebar
-        DashboardPanel dashboard = new DashboardPanel(waitingRoom, this::showInSidebar);
+        // the dashboard. clicking a patient there shows them in the sidebar, and Open visit on the next
+        // patient card jumps to their visit on the Visit tab
+        DashboardPanel dashboard = new DashboardPanel(waitingRoom, visitService, this::showInSidebar, this::openVisitFor);
 
         // the patient tab. after a new patient gets saved, the dashboard refreshes,
         // the sidebar shows them (like the wireframe says), and the waiting count updates
@@ -91,10 +93,8 @@ public class MainWindow extends JFrame {
             saveState();
         });
         // Open visit in the sidebar jumps to the Visit tab with that patient's visit
-        selectedPatient.setOnOpenVisit(patient -> {
-            visitPanel.showVisit(patient.getPatientID());
-            showScreen("Visit");
-        });
+        this.visitPanel = visitPanel;
+        selectedPatient.setOnOpenVisit(this::openVisitFor);
 
         // adds the four screens as tabs
         addScreen("Dashboard", dashboard);
@@ -165,6 +165,13 @@ public class MainWindow extends JFrame {
     }
 
     // builds the top bar (logo, app name, tabs on the left, find box on the right)
+    // shows the patient in the sidebar and jumps to their visit on the Visit tab
+    private void openVisitFor(Patient patient) {
+        showInSidebar(patient);
+        visitPanel.showVisit(patient.getPatientID());
+        showScreen("Visit");
+    }
+
     private JPanel buildTopBar() {
         // app name and the red cross logo
         JLabel appName = new JLabel("Hospital Operations");
