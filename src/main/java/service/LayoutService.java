@@ -23,31 +23,49 @@ public class LayoutService {
         return graph;
     }   
 
-    public Result<LayoutSummary> loadLayout(String path) {
+   public Result<LayoutSummary> loadLayout(String path) {
 
         Set<String> locations = new HashSet<>();
-
         int connectionCount = 0;
 
         try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
 
             String line;
-            reader.readLine();
-            
+            reader.readLine(); // Skip CSV header
+
             while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                String startingNode = parts[0].trim();
-                String destinationNode = parts[1].trim();
-                int distance = Integer.parseInt(parts[2].trim());
 
-                locations.add(startingNode);
-                locations.add(destinationNode);
+                if (line.isBlank()) {
+                    continue;
+                }
 
-                graph.addLocation(startingNode);
-                graph.addLocation(destinationNode);
+                String[] parts = line.split(",", -1);
 
-                graph.addConnection(startingNode, destinationNode, distance);
-                connectionCount++;
+                // Location-only row (no hallway connection)
+                if (parts.length == 1) {
+
+                    String location = parts[0].trim();
+
+                    locations.add(location);
+                    graph.addLocation(location);
+                }
+
+                // Hallway connection row
+                else if (parts.length == 3) {
+
+                    String startingNode = parts[0].trim();
+                    String destinationNode = parts[1].trim();
+                    int distance = Integer.parseInt(parts[2].trim());
+
+                    locations.add(startingNode);
+                    locations.add(destinationNode);
+
+                    graph.addLocation(startingNode);
+                    graph.addLocation(destinationNode);
+
+                    graph.addConnection(startingNode, destinationNode, distance);
+                    connectionCount++;
+                }
             }
 
             locationNames.clear();
@@ -55,13 +73,17 @@ public class LayoutService {
 
             int locationCount = locations.size();
 
-            LayoutSummary summary = new LayoutSummary(locationCount, connectionCount, "Hospital layout loaded successfully.");
+            LayoutSummary summary = new LayoutSummary(
+                    locationCount,
+                    connectionCount,
+                    "Hospital layout loaded successfully."
+            );
 
             return new Result<>(true, summary, "Layout loaded successfully.");
 
-        }
-        catch (IOException e) {
-            return new Result<>(false, null, "Error reading hospital layout: " + e.getMessage());
+        } catch (IOException e) {
+            return new Result<>(false, null,
+                    "Error reading hospital layout: " + e.getMessage());
         }
     }
 
