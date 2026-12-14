@@ -6,6 +6,7 @@
 
 package service;
 
+import java.util.List;
 import model.Seniority;
 import model.TreatmentRecord;
 import structures.LinkedStack;
@@ -66,5 +67,9 @@ public class TreatmentHistory {
         //Uses the stack's top-to-bottom string representation.
         String toReturn = allRecords.toString();
         return toReturn;
+    }
+
+    public List<TreatmentRecord> getRecordsNewestFirst() {
+        return allRecords.toList();
     }
 }

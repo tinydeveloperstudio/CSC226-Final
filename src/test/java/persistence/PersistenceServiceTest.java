@@ -17,12 +17,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import service.EmergencyWaitingRoom;
 import service.IntakeService;
+import service.LayoutService;
+import service.LayoutSummary;
 import service.PatientRegistry;
 import service.Result;
 import service.StaffRoster;
+import service.TreatmentHistory;
 import service.Visit;
 import service.VisitService;
 import service.VisitStatus;
+import structures.Graph;
 
 // save and reload. every test saves into a temp folder and then rebuilds a brand-new set of objects from
 // what was saved, the same way App does on startup. none of them touch data/
@@ -139,7 +143,8 @@ public class PersistenceServiceTest {
     private final class Hospital {
         final PatientRegistry registry = new PatientRegistry();
         final EmergencyWaitingRoom waitingRoom = new EmergencyWaitingRoom();
-        final StaffRoster roster = new StaffRoster();
+        final TreatmentHistory history = new TreatmentHistory();
+        final StaffRoster roster = new StaffRoster(history);
         final IntakeService intake = new IntakeService(registry, waitingRoom);
         final VisitService visits = new VisitService(registry, waitingRoom, roster);
         final PersistenceService persistence = new PersistenceService(tempDir.resolve("state").toString(), registry,
@@ -185,6 +190,9 @@ public class PersistenceServiceTest {
         before.register("P014", "Avery", 3, 10);
         assertEquals("S05", before.visits.assignStaff("P012", Seniority.NURSE).getData().getStaffId());
         assertEquals("S02", before.visits.assignStaff("P011", Seniority.NURSE).getData().getStaffId());
+        assertTrue(before.visits.recordCare("P012", "Initial exam").isSuccess());
+        assertTrue(before.visits.recordCare("P012", "X-ray, left arm").isSuccess());
+        assertTrue(before.visits.recordCare("P011", "Medication").isSuccess());
         assertTrue(before.visits.completeVisit("P011").isSuccess());
         assertTrue(before.visits.getVisit("P013").isSuccess());
         before.save();
@@ -258,6 +266,16 @@ public class PersistenceServiceTest {
     }
 
     @Test
+    void careHistoryRestoresInNewestFirstOrderAfterRestart() throws Exception {
+        Hospital before = busyHospital();
+        String savedHistoryNewestFirst = before.history.displayHistory();
+        Hospital restarted = new Hospital();
+        restarted.start();
+
+        assertEquals(savedHistoryNewestFirst, restarted.history.displayHistory());
+    }
+
+    @Test
     void newVisitIdsKeepCountingAfterRestart() throws Exception {
         busyHospital();
         Hospital after = new Hospital();
@@ -317,5 +335,33 @@ public class PersistenceServiceTest {
         assertEquals(List.of(PersistenceService.LANES_HEADER, "P013,2", "P014,3"), lanes);
         assertTrue(Files.notExists(Path.of(before.persistence.visitsFile() + ".tmp")));
         assertTrue(Files.notExists(Path.of(before.persistence.lanesFile() + ".tmp")));
+        List<String> careHistory = Files.readAllLines(Path.of(before.persistence.careHistoryFile()));
+        assertEquals(PersistenceService.CARE_HISTORY_HEADER, careHistory.get(0));
+        assertEquals(List.of("Initial exam", "X-ray, left arm", "Medication"),
+                careHistory.subList(1, careHistory.size()).stream()
+                        .map(row -> CsvUtil.parseLine(row).get(1)).toList());
+        assertTrue(Files.notExists(Path.of(before.persistence.careHistoryFile() + ".tmp")));
+    }
+
+    @Test
+    void graphLoadsIntoABrandNewInstanceFromATempMap() throws Exception {
+        Path mapFile = tempDir.resolve("hospital_map.csv");
+        Files.writeString(mapFile, "StartingNode,DestinationNode,Distance\n"
+                + "Emergency Room,Waiting Room,2\n"
+                + "Waiting Room,Pharmacy,1\n"
+                + "Emergency Room,Pharmacy,5\n");
+
+        LayoutService first = new LayoutService(new Graph());
+        Result<LayoutSummary> firstLoad = first.loadLayout(mapFile.toString());
+        assertTrue(firstLoad.isSuccess(), firstLoad.getMessage());
+
+        LayoutService restarted = new LayoutService(new Graph());
+        Result<LayoutSummary> restartedLoad = restarted.loadLayout(mapFile.toString());
+        assertTrue(restartedLoad.isSuccess(), restartedLoad.getMessage());
+        assertEquals(3, restartedLoad.getData().getLocationCount());
+        assertEquals(3, restartedLoad.getData().getConnectionCount());
+        assertEquals(List.of("Emergency Room", "Waiting Room", "Pharmacy"),
+                restarted.getGraph().findShortestPath("Emergency Room", "Pharmacy"));
+        assertEquals(3, restarted.getGraph().getShortestDistance("Emergency Room", "Pharmacy"));
     }
 }

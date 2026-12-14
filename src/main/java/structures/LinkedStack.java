@@ -6,6 +6,10 @@
 
 package structures;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public class LinkedStack<T> {
     private class Node {
         private T data;
@@ -146,6 +150,17 @@ public class LinkedStack<T> {
     public int size() {
         //Returns the number of stacked items.
         return size;
+    }
+
+    public List<T> toList() {
+        List<T> items = new ArrayList<>(size);
+        Node node = bottom;
+        while (node != null) {
+            items.add(node.GetData());
+            node = node.GetNext();
+        }
+        Collections.reverse(items);
+        return items;
     }
 
     //Recursive size counter for the stack

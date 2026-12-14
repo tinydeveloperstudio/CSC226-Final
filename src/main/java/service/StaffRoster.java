@@ -296,4 +296,8 @@ public class StaffRoster {
         }
         this.history = history;
     }
+
+    public TreatmentHistory getTreatmentHistory() {
+        return history;
+    }
 }

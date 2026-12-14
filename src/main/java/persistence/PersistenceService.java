@@ -3,6 +3,7 @@ package persistence;
 // imports (other files)
 import model.Patient;
 import model.StaffMember;
+import model.TreatmentRecord;
 import service.EmergencyWaitingRoom;
 import service.PatientRegistry;
 import service.Result;
@@ -17,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -30,13 +32,14 @@ import java.util.logging.Logger;
 //   patients.csv        every patient, in the order they arrived
 //   visits.csv          every visit, oldest first, with its status and staff ID
 //   waiting_lanes.csv   everyone still waiting, in the exact order the waiting room lists them
+//   care_history.csv    every care record, oldest first, so reloading rebuilds the history stack
 // workloads are not saved. on reload each one is rebuilt as the staff file's starting load plus one for
 // every visit that is still ASSIGNED, so the assignments and workloads always agree.
-// care history gets added here once care records are linked to visits.
 public class PersistenceService {
     public static final String DEFAULT_STATE_DIR = "data/state";
     public static final String VISITS_HEADER = "visitID,patientID,status,staffID";
     public static final String LANES_HEADER = "patientID,triageLevel";
+    public static final String CARE_HISTORY_HEADER = "patientID,treatment,timestamp,performedBy,visitID";
 
     private static final Logger LOG = Logger.getLogger(PersistenceService.class.getName());
 
@@ -74,6 +77,10 @@ public class PersistenceService {
         return Path.of(stateDir, "waiting_lanes.csv").toString();
     }
 
+    public String careHistoryFile() {
+        return Path.of(stateDir, "care_history.csv").toString();
+    }
+
     // where startup should read patients from: the saved state if there is one, else the sample data
     public String patientsPathToLoad(String samplePath) {
         return Files.exists(Path.of(patientsFile())) ? patientsFile() : samplePath;
@@ -90,14 +97,18 @@ public class PersistenceService {
         }
         List<Visit> visits = visitService.getAllVisits();
         List<Patient> waiting = waitingRoom.getWaitingOrder();
+        List<TreatmentRecord> careHistory = roster.getTreatmentHistory().getRecordsNewestFirst();
         try {
             AtomicFile.write(Path.of(visitsFile()), visitLines(visits));
             AtomicFile.write(Path.of(lanesFile()), laneLines(waiting));
+            AtomicFile.write(Path.of(careHistoryFile()), careHistoryLines(careHistory));
         } catch (IOException e) {
-            return new Result<>(false, null, "Couldn't save visits and waiting lanes to " + stateDir + ": " + e.getMessage());
+            return new Result<>(false, null, "Couldn't save visits, waiting lanes, and care history to "
+                    + stateDir + ": " + e.getMessage());
         }
         return new Result<>(true, patients.getData(), "Saved " + patients.getData() + " patients, " + visits.size()
-                + " visits, and " + waiting.size() + " waiting patients to " + stateDir);
+                + " visits, " + waiting.size() + " waiting patients, and " + careHistory.size()
+                + " care records to " + stateDir);
     }
 
     // one row per visit, oldest first. a waiting visit has no staff yet, so its staffID is blank
@@ -119,6 +130,18 @@ public class PersistenceService {
         lines.add(LANES_HEADER);
         for (Patient patient : waiting) {
             lines.add(CsvUtil.joinLine(List.of(patient.getPatientID(), String.valueOf(patient.getTriageLevel()))));
+        }
+        return lines;
+    }
+
+    // The stack is newest-first in memory; save oldest-first so loading by pushing rows restores that order.
+    private static List<String> careHistoryLines(List<TreatmentRecord> recordsNewestFirst) {
+        List<String> lines = new ArrayList<>();
+        lines.add(CARE_HISTORY_HEADER);
+        for (int i = recordsNewestFirst.size() - 1; i >= 0; i--) {
+            TreatmentRecord record = recordsNewestFirst.get(i);
+            lines.add(CsvUtil.joinLine(Arrays.asList(record.getPatientID(), record.getTreatmentName(),
+                    record.getTimestamp(), record.getPerformedBy(), record.getVisitId())));
         }
         return lines;
     }
@@ -161,6 +184,11 @@ public class PersistenceService {
             notes.add(visits[1] + " bad visit rows skipped");
         }
 
+        int[] careRecords = restoreCareHistory(); // {loaded, skipped}
+        if (careRecords[1] > 0) {
+            notes.add(careRecords[1] + " bad care history rows skipped");
+        }
+
         // 4. the waiting lanes in their exact saved order (the status bar already shows the count)
         restoreLanes();
 
@@ -176,6 +204,41 @@ public class PersistenceService {
             message.append(" Note: ").append(String.join(", ", notes)).append(", see the console.");
         }
         return new Result<>(true, message.toString(), message.toString());
+    }
+
+    private int[] restoreCareHistory() {
+        List<String> lines = readLines(careHistoryFile());
+        int loaded = 0;
+        int skipped = 0;
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (line.isBlank() || (i == 0 && line.startsWith("patientID"))) {
+                continue;
+            }
+            try {
+                List<String> fields = CsvUtil.parseLine(line);
+                if (fields.size() != 5) {
+                    throw new IllegalArgumentException("Expected 5 columns but found " + fields.size());
+                }
+                String patientId = fields.get(0);
+                String treatment = fields.get(1);
+                String timestamp = fields.get(2);
+                String performedBy = fields.get(3);
+                String visitId = fields.get(4);
+                if (performedBy.isEmpty() && visitId.isEmpty()) {
+                    roster.getTreatmentHistory().addTreatment(patientId, treatment, timestamp);
+                } else if (visitId.isEmpty()) {
+                    roster.getTreatmentHistory().addTreatment(patientId, treatment, timestamp, performedBy);
+                } else {
+                    roster.getTreatmentHistory().addTreatment(patientId, treatment, timestamp, performedBy, visitId);
+                }
+                loaded++;
+            } catch (IllegalArgumentException badRow) {
+                skipped++;
+                LOG.warning(careHistoryFile() + " line " + (i + 1) + " skipped: " + badRow.getMessage());
+            }
+        }
+        return new int[] { loaded, skipped };
     }
 
     // reads visits.csv if there is one. each row has to point at a patient and staff member that loaded,
