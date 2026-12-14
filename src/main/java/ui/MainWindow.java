@@ -124,6 +124,7 @@ public class MainWindow extends JFrame {
     private void showInSidebar(Patient patient) {
         selectedPatient.showPatient(patient);
         selectedPatient.showVisit(visitService.findVisit(patient.getPatientID()));
+        selectedPatient.showCare(visitService.getCare(patient.getPatientID()));
     }
 
     // switches to a screen by its tab name (like "Patient") and highlights that tab

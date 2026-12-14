@@ -42,6 +42,7 @@ public class VisitPanel extends JPanel {
     private final JLabel triageValue = new JLabel();
     private final JLabel statusValue = new JLabel();
     private final JLabel staffValue = new JLabel();
+    private final JLabel careValue = new JLabel();
     private final JComboBox<Seniority> seniorityBox = new JComboBox<>(Seniority.values());
     private final JButton assignButton = UiKit.primaryButton("Assign staff");
     private final JButton completeButton = new JButton("Complete visit");
@@ -70,6 +71,7 @@ public class VisitPanel extends JPanel {
         statusValue.setName("visitStatus");
         staffValue.setName("visitStaff");
         visitValue.setName("visitId");
+        careValue.setName("visitCare");
 
         // look up any patient's visit by ID (the sidebar's Open visit button fills this in too)
         JButton openButton = new JButton("Open");
@@ -88,6 +90,7 @@ public class VisitPanel extends JPanel {
         addDetailRow(2, "Triage", triageValue);
         addDetailRow(3, "Status", statusValue);
         addDetailRow(4, "Staff", staffValue);
+        addDetailRow(5, "Care", careValue);
         details.setOpaque(false);
 
         // assign: pick the lowest seniority that can handle this visit, and the roster picks who
@@ -184,6 +187,7 @@ public class VisitPanel extends JPanel {
         Result<String> result = visitService.recordCare(
                 currentPatientId, careField.getText());
 
+        refreshVisit(); // the new action shows up at the top of the Care row
         showMessage(result.getMessage(), !result.isSuccess());
 
         if (result.isSuccess()) {
@@ -211,6 +215,8 @@ public class VisitPanel extends JPanel {
         staffValue.setText(staff == null ? "Not assigned"
                 : staff.getName() + " (" + staff.getStaffId() + ", " + staff.getSeniority()
                         + ")  ·  workload " + staff.getCaseLoad());
+
+        careValue.setText(UiKit.careList(visitService.getCare(p.getPatientID()), 5)); // newest first
 
         boolean canRecordCare = visit.getStatus() == VisitStatus.ASSIGNED;
         
