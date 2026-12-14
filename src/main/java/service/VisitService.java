@@ -4,6 +4,7 @@ package service;
 import model.Patient;
 import model.Seniority;
 import model.StaffMember;
+import model.TreatmentRecord;
 
 // imports (dependencies)
 import java.util.ArrayList;
@@ -148,6 +149,22 @@ public class VisitService {
     // the patient's newest visit, or null. unlike getVisit this never opens one, so the sidebar can use it
     public Visit findVisit(String patientID) {
         return patientID == null ? null : latestVisit(patientID.trim());
+    }
+
+    // the care recorded on this patient's current visit, newest first. empty if there's no visit or no care
+    // yet. it reads the shared history without popping anything
+    public List<TreatmentRecord> getCare(String patientID) {
+        List<TreatmentRecord> care = new ArrayList<>();
+        Visit visit = patientID == null ? null : latestVisit(patientID.trim());
+        if (visit == null) {
+            return care;
+        }
+        for (TreatmentRecord record : roster.getTreatmentHistory().getRecordsNewestFirst()) {
+            if (visit.getVisitID().equals(record.getVisitId())) {
+                care.add(record);
+            }
+        }
+        return care;
     }
 
     // every visit, oldest first. PersistenceService writes these out

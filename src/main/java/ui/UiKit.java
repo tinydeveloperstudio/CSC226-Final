@@ -2,6 +2,7 @@ package ui;
 
 // imports (other files)
 import model.Patient;
+import model.TreatmentRecord;
 
 // imports (dependencies)
 import java.awt.BorderLayout;
@@ -16,6 +17,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import java.util.List;
 
 // shared look for every screen (colors, white cards, titles, and gray helper text) so they all match
 final class UiKit {
@@ -116,6 +118,32 @@ final class UiKit {
     // arrival hour as a time, like 8 -> "08:00"
     static String hour(int arrivalHour) {
         return String.format("%02d:00", arrivalHour);
+    }
+
+    // one care record as a short line, like "ECG  ·  S05  ·  14:06". the time is cut out of the timestamp,
+    // which works for both "2026-12-13 14:06" and "2026-12-13T14:06:31"
+    static String careLine(TreatmentRecord record) {
+        String time = record.getTimestamp() == null ? "" : record.getTimestamp();
+        if (time.length() >= 16) {
+            time = time.substring(11, 16);
+        }
+        String who = record.getPerformedBy() == null ? "" : "  \u00b7  " + record.getPerformedBy();
+        return escapeHtml(record.getTreatmentName()) + who + (time.isEmpty() ? "" : "  \u00b7  " + time);
+    }
+
+    // the newest few care records stacked as lines, or "None yet". the list comes in newest first
+    static String careList(List<TreatmentRecord> care, int max) {
+        if (care.isEmpty()) {
+            return "None yet";
+        }
+        StringBuilder html = new StringBuilder("<html>");
+        for (int i = 0; i < care.size() && i < max; i++) {
+            html.append(i == 0 ? "" : "<br>").append(careLine(care.get(i)));
+        }
+        if (care.size() > max) {
+            html.append("<br>and ").append(care.size() - max).append(" more");
+        }
+        return html.append("</html>").toString();
     }
 
     // typed text can end up inside HTML labels, so this stops characters like < from being read as tags

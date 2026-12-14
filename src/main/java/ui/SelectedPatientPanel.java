@@ -3,6 +3,7 @@ package ui;
 // imports (other files)
 import model.Patient;
 import model.StaffMember;
+import model.TreatmentRecord;
 import service.Visit;
 import service.VisitStatus;
 
@@ -20,6 +21,7 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import java.util.function.Consumer;
+import java.util.List;
 
 // the at-a-glance sidebar from our research brief (left side of every wireframe screen).
 // shows one patient's key info on every tab. the dashboard, patient tab, and find patient by ID
@@ -120,6 +122,18 @@ public class SelectedPatientPanel extends JPanel {
                 : status == VisitStatus.ASSIGNED ? "Assigned" : "Visit complete");
         StaffMember staff = visit.getAssignedStaff();
         staffValue.setText(staff == null ? "Not assigned" : staff.getName() + " (" + staff.getStaffId() + ")");
+    }
+
+    // fills Recent care with the newest few actions on the patient's visit, newest first
+    public void showCare(List<TreatmentRecord> care) {
+        recentCare.removeAll();
+        recentCare.add(UiKit.muted("Recent care"));
+        recentCare.add(Box.createVerticalStrut(4));
+        JLabel list = new JLabel(care.isEmpty() ? "Nothing recorded yet" : UiKit.careList(care, 3));
+        list.setName("sidebarCare");
+        recentCare.add(list);
+        recentCare.revalidate();
+        recentCare.repaint();
     }
 
     // what happens when someone clicks Open visit
