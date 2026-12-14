@@ -59,4 +59,32 @@ December 13th, 2026 - Reviewed and merged pull request number 64 from Eliseo for
 December 13th, 2026 - Merge pull request to update the readme file with folders and run instructions and added contribution-log.md to docs.
 
 Eliseo Contribution Log:
+November 22nd, 2026 - Pull request #3 for adding the hospital graph methods and signatures.
+November 22nd, 2026 - Pull request #9 for adding the hospital layout CSV.
+November 22nd, 2026 - Reviewed and approved pull request #2 for Austin's setup check.
+November 22nd, 2026 - Reviewed and approved pull request #5 for updating the project's file and folder structure.
+November 22nd, 2026 - Reviewed and approved pull request #7 for adding the missing hospital_map.csv and App.java files and removing unnecessary testing files.
+November 23rd, 2026 - Pull request #10 for correcting hospital layout mistakes.
+November 23rd, 2026 - Pull request #13 for adding LayoutService functionality.
+November 23rd, 2026 - Pull request #16 for updating packages and fixing import issues.
+November 23rd, 2026 - Reviewed and approved pull request #17 for moving layout files into the service folder.
+November 23rd, 2026 - Pull request #19 for adding the toList() method to LinkedQueue.
+November 23rd, 2026 - Pull request #21 for implementing getWaitingOrder().
+November 23rd, 2026 - Pull request #22 for adding eliseo.md with setup information. 
+November 24th, 2026 - Pull request #26 for implementing the adjacency list.
+November 24th, 2026 - Pull request #27 for adding the predicted route test from Main Entrance to Patient Room Wing.
+November 24th, 2026 - Pull request #28 for adding a HashMap to LayoutService.java.
+December 4th, 2026 - Pull request #48 for implementing Dijkstra's shortest-path algorithm in findShortestPath() and getShortestDistance().
+December 4th, 2026 - Pull request #49 for updating Dijkstra's algorithm and its tests.
+December 4th, 2026 - Reviewed and approved pull request #50 from Austin for navigation and route functionality.
+December 4th, 2026 - Reviewed and approved pull request #51 for fixing IntakeService checks, correcting errors, and adding tests.
+December 6th, 2026 - Pull request #57 for loading staff from data/staff.csv and handling unavailable staff.
+December 6th, 2026 - Pull request #58 for implementing staff availability and roster updates.
+December 6th, 2026 - Pull request #59 for restoring the staff availability check and adding tests.
+December 10th, 2026 - Pull request #62 for linking care actions to patient visits and adding TreatmentRecord tests.
+December 13th, 2026 - Pull request #63 for resolving merge conflicts and linking care actions to visits.
+December 13th, 2026 - Pull request #64 for modifying TreatmentRecord tests.
+December 13th, 2026 - Reviewed and approved pull request #65 for updating the README and creating contribution-log.md.
+December 13th, 2026 - Pull request #68 for adding the Rehabilitation Clinic to the hospital layout CSV and updating GraphLoaderTest to test 13 locations.
+
 
